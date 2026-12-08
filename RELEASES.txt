@@ -1,516 +1,514 @@
 SHIVA SPECTRO - RELEASES
 =========================
 Newest first. Each update of the code adds a line here (version, date, change).
-The move to Claude (analysis and restructuring of the code) dates from V2.0.2.
-Numbering: V2.0.9 was compiled and distributed as 2.1.0; the following versions are numbered 2.1.1, 2.1.2, 2.1.3, 2.1.4, 2.1.5...
 
-V2.3.0 (2026-12-08) - EN COURS
-  Ouverture de la release majeure publique, regroupant tout le travail des versions V2.2.1 a
-  V2.2.9 (redshift automatique, Petits Corps, SNID/Auto SN, eShel Calibrate, classification
-  stellaire combinee avec garde-fou de coherence, etc. - voir les entrees ci-dessous) ;
-  compilation de production et deploiement public a partir de cette version.
-  Points de vigilance herites de la cloture de V2.2.9, encore ouverts :
-    - SNID : valide jusqu'ici sur la banque SNID-SAGE et 36 spectres amateurs BAA deja reduits par
-      d'autres chaines (31/36 bon type) ; reste a tester sur des spectres reduits par Shiva
-      lui-meme depuis des images brutes.
-    - Compilation de production (Nuitka+PyInstaller hybride, Windows et Linux) : seulement
-      verifiee en --dry-run jusqu'ici - c'est l'objet de cette release.
-    - Recollement eShel : a revoir si la remontee dans le rouge deja observee sur le jeu de demo
-      Vega reapparait sur de vraies observations.
-    - Nettoyage qualite du code : reste pick(...) (analyse.py/reduction.py), non demande pour
-      l'instant - voir le document "Analyse de qualite du code" du projet pour le detail fichier
-      par fichier.
+V2.3.0 (2026-12-08)
 
-V2.2.9 (2026-12-04) - COMPLETED (2026-12-08)
-  Debut d'une passe de nettoyage/qualite du code avant passage a la release majeure V2.3.0 (menu.py
-  affiche desormais "2.2.9"), suivie d'une longue enquete sur SN2026ahxo (extraction hote/SN, SNID)
-  et d'un prototype de ponderation par classe spectrale pour la classification "Analyse Star",
-  retouche sur de nombreuses iterations face a une collection d'etoiles de reference a type connu.
-  - Nettoyage qualite du code (4 passes) : ~560 imports inutilises supprimes des 11 fichiers de
-    _shiva/ (verifie fichier par fichier, aucun risque cote Nuitka/PyInstaller) ; code mort retire
-    apres verification individuelle (cluster_velocities, eshel_wavelength_axis, et plusieurs
-    attributs de classe jamais relus dans calibration.py/calibration_eshel.py/menu.py/workspace.py) ;
-    doublons de fonctions factorises (preparer, read_float, _clear_patch_marker, draw des classes
-    Axes via un nouveau MinorTickAxesMixin, bloc d'attributs communs Calibration via un nouveau
-    StackingMixin) ; commentaires obsoletes et code commente mort retires. _Libraries (etalons
-    MILES/Pickles, gabarits SNID, spectres solaires de reference) sauvegardee dans le depot GitHub,
-    a l'exception de csfd_lib/csfd_ebv.fits (201 Mo, au-dessus de la limite de 100 Mo de GitHub).
-  - Enquete SN2026ahxo (extraction hote/SN, Calculate/Analyse/SNID) : plusieurs hypotheses de
-    calibration testees puis ecartees une a une (un decalage de ~227-229 A d'abord suspecte, puis
-    RETRACTE apres verification independante sur une bande tellurique et une etoile de reference ;
-    flat-field 2D "a la ISIS" sans effet, retire ; extraction "optimal" Horne 1986 sans effet,
-    retiree) - conclusion : pas de preuve d'un bug de calibration, l'ecart de "proprete" avec le
-    spectre du correspondant vient plus vraisemblablement d'une difference de qualite/traitement
-    entre les deux reductions (Shiva vs ISIS) que d'un decalage physique reel. A l'occasion de cette
-    enquete : contrainte d'age min/max pour SNID (fenetre autonome et Auto SN, recopie automatique
-    entre les deux, Sensitivity deplacee en fin de ligne avec un defaut de 5) ; fonction
-    snid_regroupe_par_redshift (regroupement de correspondances faibles par proximite de redshift,
-    en test, non cablee dans l'interface - conclusion : ne fait pas basculer le classement) ;
-    nouvelle etape optionnelle "Resampling" dans Calculate (reinterpolation sur une grille reguliere,
-    via io_.resample) ; Auto SN : courbe de reponse instrumentale rendue optionnelle, ordre
-    soustraction/division fixe (plus de choix avant/apres), fenetre de scan suggeree automatiquement
-    a partir de l'echantillonnage reel du spectre charge.
-  - Petites modifications Analyse/Calculate : onglet Notes ajoute a Auto SN ; Calculate perd le
-    calcul "Spectrum1 - k(L)*Spectrum2" du GUI (la methode sous-jacente reste utilisee par Auto SN) ;
-    nouveau bouton radio "Continuum" et nouveau bouton "Update" (remplace en place le spectre
-    selectionne par le resultat courant) ; titre centre du graphique de resultat retire.
-  - Raies remarquables en vert/gris (detectees ou non) : nouvelle convention commune
-    (Analyse_Spectrum.line_detected, seuil 3-sigma deja utilise par He II 4686, generalise a toute
-    raie, avec une variante symmetric pour une raie aussi reelle en emission qu'en absorption) -
-    appliquee a la table "Line measurements" et a l'overlay du graphique principal dans Analyse NP,
-    Analyse Star et Auto Z ; bouton "Clear overlay" de SNID retire (redondant) ; notes Comets/
-    Asteroids separees en deux textes autonomes par corps.
-  - Analyse Star - classification par comparaison aux spectres Pickles : score de classement change
-    plusieurs fois (RMS de continu seul, puis moyenne simple Continuum/Line, puis moyenne ponderee
-    par la MEDIANE de chaque metrique sur le lot compare, apres avoir constate que le Line fit brut
-    dominait systematiquement le tri) ; PROTOTYPE de ponderation Continuum/Line par classe spectrale
-    DU CANDIDAT (jamais de l'etoile observee, de type inconnu), retouche sur de nombreuses
-    iterations face a une collection d'etoiles de reference a type connu (Regulus, Procyon, alf Cet,
-    Eta Crb...) ; bug de non-dominance corrige (un candidat A0IV meilleur sur les deux metriques
-    pouvait etre classe derriere un A5V a cause de son propre poids - desormais un candidat ne peut
-    plus etre devance par un autre strictement moins bon sur tous les axes compares, quels que
-    soient les poids) ; 3e terme "Band Fit" ajoute pour detecter le motif en "dents de scie" des
-    bandes TiO (une 1ere version a largeur equivalente ne marchait pas, remplacee par une mesure de
-    rugosite du continu lisse, verifiee ~80x plus forte sur un cas synthetique a bandes) ; perimetre
-    du Band Fit recadre strictement sur K/M puis etendu a G (poids tres faible) ; garde-fou de
-    coherence ajoute sur le continu (un candidat dont le continu RMS depasse 1.3x le meilleur du lot
-    ne peut plus devancer un candidat coherent, quels que soient line/band/poids) ; colonne "Band Fit
-    RMS" finalement retiree du tableau "Pickles - best results" (calcul et poids inchanges, toujours
-    utilises dans le classement). Explicitement presente a l'utilisateur comme un prototype a
-    valider, pas un critere fige - toutes les tables de poids restent ouvertes a retouche. Validation
-    complementaire (leave-one-out sur les ~887 etoiles MILES a type connu, en dehors du code de
-    production) : 78.9% de concordance exacte de classe avec le garde-fou de coherence (contre
-    78.1% sans), la plupart des erreurs restantes etant des confusions de frontiere a un sous-type
-    pres (B tardif/A0, G tardif/K0), pas de vraies derives.
-  Tests : 541/541 (test_shiva_core.py) au moment de la redaction, apres plusieurs variations
-  intermediaires (510 a 536 selon les operations ajoutees/retirees en cours de route) ; classify_star
-  n'est pas couvert par le harness existant (verifie par ast.parse, pyflakes et des scripts de
-  reproduction autonomes a chaque iteration).
-  2e analyse de qualite du code (meme jour, suite a la 1ere analyse du 2026-12-04 - voir le document
-  "Analyse de qualite du code" du projet, mis a jour) : tres peu de nouveaux cas trouves, confirmant
-  l'efficacite du nettoyage en 4 passes ci-dessus (0 avertissement pyflakes). Code mort retire apres
-  verification individuelle (demande utilisateur) :
-  - reduction.py : default_npt_smooth et index_incertitude (attributs de classe jamais relus,
-    relique d'avant V2.0).
-  - plotting.py : is_shift(event) (jamais appelee - is_ctrl/is_alt, a cote, restent utilisees).
-  - snid.py : snid_regroupe_par_redshift (regroupement de correspondances SNID par proximite de
-    redshift, ajoutee le 2026-12-07 pendant l'enquete SN2026ahxo pour tester un principe, jamais
-    cablee dans l'interface - la 2e analyse l'a releve avec le meme profil que cluster_velocities
-    dans la 1ere analyse) ; les 7 tests dedies retires de test_snid.py avec elle.
-  ast.parse, pyflakes et suite complete reverifies (534/534 - 541 moins les 7 verifications dediees
-  a snid_regroupe_par_redshift, la fonction supprimee ; aucune regression, aucun comportement
-  modifie ailleurs).
-  - Garde-fou coherence (Analyse Star) : seuil retune de 1.3x a 1.2x suite a une validation
-    leave-one-out sur les 887 etoiles de reference MILES, balayee sur plusieurs ratios
-    (1.2/1.3/1.4/1.5/1.6/2.0/sans garde-fou) - 1.2x l'emporte sur toutes les metriques (concordance
-    de classe exacte 79.7% contre 78.9% a 1.3x, distance moyenne de type spectral la plus faible),
-    tout ratio plus permissif que 1.3x faisant systematiquement moins bien.
-  ast.parse, pyflakes et suite complete reverifies (534/534, inchange).
+  CALIBRATE - ESHEL MULTI-ORDER MODE (new)
+  - New eShel module (Calibrate menu): a complete pipeline for an echelle, multi-order
+    spectrograph - order detection, trace and extraction (about 30 orders), Horne (1986) optimal
+    extraction, slit-tilt measurement, a dispersion model shared across orders, automatic line
+    identification, blaze correction and order splicing - independent from the existing Mono
+    mode.
+  - Order splicing and the dispersion model: several real defects were found and fixed - a non-
+    monotonic wavelength axis when the calibration points do not cover the whole sensor (now
+    falls back to a first-degree fit, with a guard against degenerate fits), a corrected overlap
+    interpolation between adjacent orders (a local grid rather than the already-merged array,
+    weights bounded to [0,1]), the splice factor computed on the raw flux, and revised per-order
+    sky estimation, edge trimming and blaze SNR. Confirmed clean and flat on several real eShel
+    datasets.
+  - Horne optimal extraction: fixed a real defect that gave a wrong flux on real data (ripple,
+    sign flips) by forcing the spatial profile positive and smoothing it along the dispersion
+    axis, and computing the variance in two passes on a smooth model rather than on the raw data
+    (as in Horne 1986). Checked on three real datasets (Bw Vul, Vega, the Sun).
+  - Dark handling (Mono and eShel): a three-tier priority when stacking - an exact dark, then a
+    virtual dark (dark/bias ratio reconstructed, reserved for the target), then bias alone as a
+    last resort - with two guards against a corrupted master calibration frame.
 
-V2.2.8 (2026-11-23) - COMPLETED (2026-12-04)
-  Version de test/debug fusionnant V2.2.6 (SNID, harmonisation des fenetres Analyse) et V2.2.7
-  (Comets/Asteroids dans Analyse, colonne Solar Bodies), prolongee par une longue serie de demandes
-  utilisateur centrees sur l'extraction de supernovae sur fond de galaxie hote (Calculate/Analyse)
-  et sur Reduce, avant passage a la V2.3.0.
-  - Petits Corps (Asteroids/Comets) : valides sur donnees reelles (9 spectres SMASSII/Bus & Binzel,
-    NASA PDS SBN) via un nouveau choix de reference "Solar reference already divided" ; alertes
-    airmass/angle de phase (Asteroids) ; detection de raie et correction Doppler affinees
-    (Comets) ; bandes du graphique sauvees dans le PNG.
-  - Calibrate eShel : detection de raies en 2 passes (133 raies sur Vega contre 112) ; constantes
-    de recollement/flat et de fond de ciel sorties vers shiva_config.ini.
-  - Reduce (correction de reponse instrumentale) : bug du domaine herite d'un calibrage precedent
-    corrige ; robust_max (mediane glissante) remplace np.max() pour les facteurs de normalisation,
-    insensible a un pixel chaud/parasite isole ; boutons "Save instrumental response..." (exporter
-    la courbe seule) et "Load instrumental response..." (Files - charger une courbe deja exportee
-    et l'appliquer via Calibrate, sans template theorique, avec correction tellurique optionnelle
-    a partir d'une etoile de reference observee seule) ; case "Correct telluric bands" decochee
-    par defaut et grisee tant qu'aucune etoile de reference observee n'est chargee ; demi-largeur
-    d'exclusion par raie (Balmer/Ca II) pour eviter une zone morte sur une etoile de reference A/F.
-  - Calculate/Calibrate : outil de retouche manuelle partage (patch_segment, Alt + clic droit).
-  - Calibrate (mono-spectre) : nombreux ajustements UI (trace/cutout/bandes de fond de ciel sur
-    les 3 graphiques, zoom de selection resserre, section Calibration regroupee et boutons
-    renommes, plusieurs crashs corriges) ; correction de tilt de fente (mesure sans lampe, par
-    correlation croisee sous-pixel sur la trame 2D).
-  - Calibrate Nebular : rayon/fenetre de snap resserres ; refine_line_center corrige un biais sur
-    continu en forte pente (Balmer d'une etoile chaude).
-  - SNID : superposition de la meilleure correspondance sur le graphique principal (recalee,
-    bandes de raies diagnostiques, raies de l'hote, seuil de sensibilite reglable), couverture des
-    sous-types Super-SNID rares.
-  - Calculate : bloc "Cut / Smooth / Normalize" restructure en Cutting/Filtering/Normalizing
-    (Radiobutton exclusif None/Savitzky-Golay/Gaussian/Median).
-  - Extraction SN sur fond de galaxie hote (Calculate/Analyse) : plusieurs operations de
-    soustraction a k ajuste automatiquement testees puis affinees au fil des retours utilisateur
-    sur des donnees reelles (AT2026ahxo) - version finale retenue : "S1 - k(L)*S2 (smoothed k)",
-    k variable en longueur d'onde (fenetre glissante lissee, gaussienne, fenetre reglable en
-    nombre de points) avec plafond de non-negativite applique seulement quand necessaire reverte
-    au comportement inconditionnel (empiriquement le seul qui garde k(lambda) utilisable par
-    SNID). Nouveau bouton Analyse "Auto SN" (ex-"Auto Window") : balaye automatiquement la fenetre
-    L optimale sur toute la chaine (soustraction, reponse, cut, continuum, SNID) a partir de
-    trois fichiers independants, classe par somme des rlap du type majoritaire, publie le spectre
-    choisi directement comme Spectre A, sauve le resultat ; option "Instrumental response"
-    before/after subtraction ; cases "Divide Continuum" et "Apply Cut Min/Max" pour comparer
-    differentes variantes (continuum interne SNID confirme necessaire par test utilisateur).
-    Tentative "1D-Plot SN" (decomposition PSF+fond) implementee puis retiree sur demande apres
-    test. Plusieurs allers-retours de reglage/revert documentes en detail dans l'historique git ;
-    voir les commits individuels pour le detail pas a pas si besoin.
-  - Nettoyage (analyse qualite du code, debut) : ~560 imports inutilises supprimes des 11 fichiers
-    de _shiva/ (voir V2.2.9 ci-dessus, qui poursuit ce chantier).
-  - Tests : 517/517 au moment de la cloture (test_shiva_core.py), apres plusieurs variations
-    intermediaires (499 a 513 selon les operations ajoutees/retirees en cours de route).
-  - Shiva_Spectro_V2.2.8.py archive le 2026-12-04 (plus distribue ; code vivant dans V2.2.9 via
-    _shiva/) : snapshot dans archive/v2.2.8/ (entree point + _shiva/), retire du depot git (racine).
-
-V2.2.7 (2026-11-23) - COMPLETED (2026-11-23)
-  Analyse - Solar Bodies : Comets et Asteroids (module _shiva/small_bodies.py), les deux boutons
-  de la colonne reservee depuis la V2.2.2.
-  - Comets : force des bandes d'emission (C2, CN, C3, NH2) par continuum local face a la distance
-    heliocentrique, tracees sur le graphique principal d'Analyse (pas Afrho - geometrie
-    d'ouverture non suivie par Shiva). Noms de comete amateur reformates vers la forme IAU
-    attendue par JPL Horizons. Valide sur deux vraies spectres (C/2012 K1 PanSTARRS, C/2014 Q2
-    Lovejoy) : CN et/ou C2 Swan detectes comme attendu.
-  - Asteroids : reflectance (cible / analogue solaire), pente visible et hint grossier
-    S-complex/V-like vs C-complex, Band I/II (olivine/pyroxene) quand la reference couvre le
-    proche infrarouge - valide sur un spectre synthetique construit a partir des valeurs
-    publiees de (354) Eleonora (centre/profondeur a moins de 50 A / 3 points de %). Choix de la
-    reference : gabarit Pickles G2V local (rapide, mais ne corrige pas la reponse instrumentale
-    ni l'extinction - confirme sur un vrai spectre brut (4) Vesta, classe a tort "C-complex" par
-    la reponse instrumentale residuelle) ou spectre charge par l'utilisateur (vraie etoile
-    analogue observee la meme nuit, technique classique qui annule les deux). Avertissement
-    visible dans la fenetre Compute selon le choix. Ephemerides (r, delta, phase) sur JPL
-    Horizons a partir du nom d'objet et du DATE-OBS.
-  - Ephemerides communes (r, delta, angle de phase) interrogees a la demande sur JPL Horizons,
-    repli en saisie manuelle si indisponible.
-  - Corrige en cours de route (retours utilisateur sur (4) Vesta) : nom de fichier casse apres un
-    deuxieme Compute, bords aberrants de la reflectance non coupes (trim_reflectance_edges),
-    dossier de sauvegarde incorrect (racine du vrai bug : sous WSL, Tk ignore -initialdir et
-    rouvre toujours le dossier de demarrage du processus - corrige par
-    temporarily_in_directory(), applique a tous les boutons Save d'Analyse), Files > Save
-    spectra... qui demandait un dossier et sauvait tous les spectres charges au lieu du seul
-    selectionne, et le choix Pickles qui echouait a trouver la bibliotheque (coquille historique
-    pickels_lib non geree).
-  - Nettoyage : export_selected()/btn_save_selected (code mort) supprimes.
-  - Tests : tests/test_small_bodies.py (41 checks), tests/test_io.py/test_workspace.py mis a
-    jour - 390/390 (test_shiva_core.py) et 39/39 (test_calibration.py) au total du projet.
-  - Fusionnee dans main le 2026-11-23 (branche feature/petits-corps-systeme-solaire) ; reste a
-    valider sur un panel de spectres reels varies (voir V2.2.8).
-  - Shiva_Spectro_V2.2.7.py archive le 2026-11-24 (plus distribue ; code vivant dans V2.2.8 via
-    _shiva/) : deplace sur le poste dans "4 - Versions V2.2.6 - V2.2.7", retire du depot git.
-
-V2.2.6 (2026-11-22) - COMPLETED (2026-11-28)
-  - Analyse - Supernovae : nouveau bouton SNID (module _shiva/snid.py) - type, age et z par
-    correlation avec la banque optique SNID-SAGE (~6400 gabarits). Valide (tools/
-    snid_baa_validation.py) sur 36 spectres amateurs BAA de 12 supernovae : 31 du bon type.
-  - Analyse : fenetres harmonisees (police, mise en page, boutons fixes en bas) ; Calculate/
-    Calibrate/Reduce : un graphique par figure separee.
-  - Calibrate - eShel : nouveaux "Save Orders..."/"Load Orders..." (menu Files) pour sauver/
-    recharger chaque ordre individuellement (calibre, corrige du blaze, pas recolle) sans
-    repasser par detection/extraction/blaze. "Remontee dans le rouge" du recollement
-    investiguee sur un vrai jeu Vega : localisee aux 2-3 ordres les plus rouges (flat trop
-    faible sur ces ordres) ; confirme ne pas etre un bug Shiva (Demetra donne un resultat
-    quasi identique sur les memes brutes) - aucun correctif necessaire sur ce jeu de donnees.
-  - Catalogue de raies : bande O2 gamma (6276.6) et raie H2O (6278.0) ajoutees, manquantes
-    malgre la fenetre tellurique deja corrigee.
-  - build/make_release.py : compilation de production passee en mode hybride Nuitka+PyInstaller
-    (_shiva/ compile en natif par Nuitka, reste empaquete par PyInstaller) ; liste des modules
-    _shiva/*.py desormais decouverte sur disque a chaque build (discover_shiva_modules) au lieu
-    d'une liste figee, qui omettait silencieusement tout module ajoute depuis (corrige apres
-    "ModuleNotFoundError" sur _shiva.small_bodies).
-  - doc/ : guide utilisateur (FR+EN) mis a jour pour la 2.2.6 (eShel multi-ordres, SNID,
-    compilation hybride) ; page d'accueil de l'application completee.
-  - Fusionnee dans main (voir V2.2.8) ; reste a tester une vraie compilation de production
-    (Windows et Linux, seulement verifiee en --dry-run jusqu'ici).
-  - Shiva_Spectro_V2.2.6.py archive le 2026-11-24 (plus distribue ; code vivant dans V2.2.8 via
-    _shiva/) : deplace sur le poste dans "4 - Versions V2.2.6 - V2.2.7", retire du depot git.
-
-V2.2.5 (2026-11-20) - COMPLETED (2026-11-22)
-  CALIBRATE - SPLIT MONO/ESHEL + PIPELINE MULTI-ORDRES ESHEL
-  - Nouveau module eShel (menu Calibrate) : pipeline complet pour spectrographe echelle
-    multi-ordres (detection/trace/extraction ~30 ordres, extraction optimale Horne, mesure
-    d'inclinaison, modele de dispersion partage, identification automatique de raies,
-    correction de blaze, recollement des ordres), independant de Mono (aucun risque pour
-    l'existant). Nombreuses passes d'UI (anglais, zoom/pan, journal, mise en page) menees
-    a bien au fil des sessions suite aux retours reels. "Load Files" reinitialise
-    desormais aussi le stacking science et les messages Mask hot pixels/Sigma Cliping, pas
-    seulement la calibration.
-
-  CALIBRATE ESHEL - MODELE DE DISPERSION ET RECOLLEMENT DES ORDRES
-  - Chaine de defauts reels resolus sur le recollement (eshel_splice_orders) et le modele
-    de dispersion : axe non monotone quand les points de calibration ne couvrent pas tout
-    le capteur (repli automatique en degre 1, avec garde-fou anti-degenerescence),
-    interpolation de recouvrement corrigee (grille locale au lieu du tableau global deja
-    fusionne, poids bornes [0,1]), facteur de recollement calcule sur le flux brut (plus de
-    boucle de retroaction), estimation de ciel/rognage de bord/SNR de blaze par ordre
-    revus, despike ajoute pour un pixel chaud isole sur expo unique. Spectre final
-    fusionne plat et propre, confirme sur plusieurs jeux de donnees reels (0 trou).
-
-  CALIBRATE ESHEL/MONO - DARK VIRTUEL, BIAS, GARDE-FOUX MAITRES CORROMPUS
-  - Priorite a 3 paliers dans doStack() : Dark exact > Dark Virtuel (taux reconstruit
-    Dark-Bias, reserve au Target) > Bias seul (dernier recours). Deux garde-foux anti-
-    maitre corrompu (sentinelles de saturation entiere, taux de Dark Virtuel invraisemblable)
-    ajoutes suite a un vrai Dark corrompu qui avait sinon detruit Flat/Lampe. Message "Mask
-    hot pixels" distingue maintenant Dark Virtuel utilise (pas de masquage) de aucun dark du
-    tout. Logique factorisee dans _shiva/calibration_common.py et portee a l'identique sur
-    Mono (nouvelle case Bias). Valide sur donnees reelles (Dark 600s corrompu, Soleil 5s).
-
-  CALIBRATE ESHEL - EXTRACTION OPTIMALE (HORNE), DEFAUT REEL CORRIGE
-  - "Horne Optimized Method" (ex-"Extract Horne") donnait un flux faux sur donnees reelles
-    (ondulation, inversions de signe) ; deux causes corrigees - profil spatial force positif
-    et lisse le long de la dispersion, variance calculee en 2 passes sur un modele lisse
-    plutot que sur la donnee brute (methode Horne 1986) - verifiees numeriquement puis sur 3
-    jeux de donnees reels (Bw Vul, Vega, Soleil), plus aucune inversion de signe. Case
-    renommee et cochee par defaut ; diagnostics temporaires retires ; fenetre de progression
-    ajoutee pour l'extraction (parfois longue). Bruit residuel restant sur Bw Vul = defaut de
-    donnees (dark corrompu, camera ASI1600MM tres sujette aux pixels chauds), pas de code.
-    314/314, 284/284 et tests/test_calibration.py (39/39) inchanges a chaque etape.
-  - Shiva_Spectro_V2.2.5.py archive le 2026-11-24 (plus distribue ; code vivant dans V2.2.8 via
-    _shiva/) : deplace sur le poste dans "4 - Versions V2.2.1 - V2.2.5".
-
-V2.2.4 (2026-11-19)
-  ANALYSE - REDSHIFT FRAME
-  - New "Redshift" frame in Analyse, next to Continuum/Degree/Show Peak ("Show Continuum"
-    shortened to "Continuum"): a "Redshift" field (filled in by Auto Z/Manual Z, or editable by
-    hand; reset to 0 on a new spectrum load) and a "De-redshift" button that divides the selected
-    spectrum's wavelengths by (1+z) directly on the graph, stamping a deduplicated "De-redshift
-    correction" HISTORY line (kept in sync with any later Files > Save). Protection bound:
-    Redshift must be a finite number greater than -1.
-  - Line Series window: new "UV" column, one family per chemical element (Lyman, Carbone, Azote,
-    Silicium, Magnésium, Hélium) covering 500-4000 A, for checking a de-redshifted spectrum
-    directly on the graph. Sourced from Auto Z/Manual Z's own catalog (Lx_Redshift), the SDSS
-    composite quasar line list (vanden Berk et al. 2001, ApJS 122, 549), NIST's Handbook of Basic
-    Atomic Spectroscopic Data, and one solar/stellar coronal doublet (Mg X 609.76/624.93 A) -
-    real quasar spectra show essentially no emission below the Lyman limit (911.8 A, the "Lyman
-    valley"), so nothing else is listed there.
-  - Version bumped to 2.2.4; entry point renamed Shiva_Spectro_V2.2.3.py -> Shiva_Spectro_V2.2.4.py.
-    V2.2.3 archived as a package snapshot (archive/v2.2.3/) before this work started - the first
-    archive kept as a package rather than flattened to one file, since V2.2.3 is itself a package.
-  - Shiva_Spectro_V2.2.4.py archived 2026-11-24 (no longer distributed; the code lives on in
-    V2.2.8 via _shiva/): moved on the user's machine to "4 - Versions V2.2.1 - V2.2.5".
-
-V2.2.3 (2026-11-18)
-  CODE - TECHNICAL SPLIT, NO FUNCTIONAL CHANGE
-  - Shiva_Spectro_V2.2.2.py (11528 lines, one file) split into a _shiva/ package (io, lines,
-    nebular, plotting, workspace, calibration, reduction, analyse, calculate, menu); entry point
-    is now a short Tk bootstrap, the former file archived to archive/v2.2/. Dead/misplaced code
-    moved to its right home; reference-library folder renamed _Reduction_Instrumentale ->
-    _Libraries (rename the physical folder by hand on an existing install); docs and tests
-    updated to match. Same 282 checks pass identically against the new package and the archived
-    V2.2.2 baseline.
-
-  FIXES
-  - calibration.py's wavelength-fit plot title crashed with a NameError (C_KMio_.S, mis-rewritten
-    during the split) - fixed to io_.C_KMS.
-  - Calibrate's EXPTIME2 used the wrong stack's frame count (lamp instead of target) - now counts
-    the target stack directly.
-  - "Save Plot"'s default title dropped the object name on headers using OBJECT instead of
-    OBJNAME - now goes through the same helper as the on-screen titles.
-  - Double-clicking a Calibrate plot to reset zoom crashed (reset_zoom never existed) - added
-    PanZoomController.reset_zoom.
-  - Reduction's "Save Miles Reference" crashed with TypeError - added the missing object_name
-    parameter to sauvegarder_spectre_fits.
-  - Many messagebox dialogs showed bold text (Tk's caption/heading fonts default to bold) - now
-    forced to normal weight.
-  - Calibrate's do1D crashed with UnicodeDecodeError on a non-UTF-8 Calib. File - read with
-    latin-1, with a clear error dialog instead of a crash on a genuinely bad file.
-  - do1D's Science Spectrum plot drew a visibly bold curve with SQRT ticked and no Lamp loaded -
-    missing linewidth=0.75, now added.
-  - Nebular Lines Calibration: Show/Update 1D reopened the Line Selector after Wlen Fit had
-    deliberately closed it - now left alone.
-  - Radial velocity's cluster_velocities crashed with TypeError whenever a candidate had no
-    measurable independent velocity - None is now filtered out before the isfinite check.
-
-V2.2.2 (2026-11-17) - COMPLETED (2026-11-18)
-  ANALYSE
-  - Removed the original manual Redshift tool (right-click toggle mode on the graph): superseded by Auto Z for its usual case. Removed its window, its toolbar button and its on_graph_click handling; the shared helpers it used (refine_line_center, air_to_vacuum, barycentric_velocity_correction) are untouched, still used elsewhere.
-  - New "Manual Z" tool: computes z from a single identified line (pick it on the graph or type its approximate observed wavelength) for an object where Auto Z's multi-line cross-check cannot apply - typically a single broad line with no second catalog line in range (a real case, see Auto Z below). A clicked/typed wavelength computes immediately (Enter, or right after a graph click - no separate Compute button) and is rounded to 2 decimals; the window stays in front even after a wasted click.
-  - Analyse toolbar reorganised: the classification/analysis tools (Analyse Star, Analyse NP, Auto Z, Manual Z, Radial velocity) now sit in their own block next to "Show Peak", grouped into labeled, equal-width columns by object kind (Stars, Planetary Nebulae, Galaxies), with two placeholder columns (Supernovae, Solar Bodies) reserved for tools to come.
-  - New "Auto Z" tool: automatically finds the redshift z that lines up several of a spectrum's detected lines against a catalog of known galaxy/quasar/nebula emission lines and stellar absorption lines (Ca II H&K, G band, Mg b, Na D, Ca II triplet - covering passive/early-type galaxies with no significant emission, the same way an emission-line object already was); emission/absorption kind-tagging on both sides stops a dip from coincidentally matching an emission-only catalog line, or the reverse. Each detected feature must pass a line-shape fit (rejects cosmic-ray-like spikes) before being matched; a "Broad lines (type 1 AGN/quasar)" option widens both the peak search and the shape check to a velocity-scaled window so a genuine broad quasar line is not lost to sharper noise spikes nearby. Z min/Z max and Min lines are adjustable (defaults raised from the original zmax=3.0/min_lines=2 to 7.0/3, after real data showed the old defaults could silently return a confidently wrong, coincidental low-z match instead of failing). Gains a "Notes" tab (method + real-data results, in the tool itself). Validated on two real quasars: Mrk 304 correctly recovered (z=0.065); PG 1718+481 correctly declines (only one usable catalog line at its real z - Manual Z is the right tool there); QSO B1422+231 (z=3.62) initially undetectable for two reasons both found and fixed on this real spectrum (the old zmax; its one strong broad line, Ly-alpha, losing the detection race to noise spikes) - now correctly recovered, while its two fainter real lines stay below this particular spectrum's noise floor, so Auto Z correctly declines a full cross-check there rather than guess.
-  - New "Radial velocity" tool: measures a star's radial velocity by FFT cross-correlation against a reference template (IRAF fxcor / Isis technique) - complementary to Auto Z, suited to small stellar Doppler shifts, not cosmological redshift. Target and template are resampled on a common log-wavelength grid, continuum-removed, cross-correlated and the peak refined to sub-pixel. Auto-select fits the full local MILES library directly (SIMBAD lookup/spectral-type narrowing, tried first, was found unreliable on real data - e.g. a misparsed compound luminosity class, a far coarser Pickles sampling giving a noise-dominated correlation - and was removed) and keeps the best RV_CANDIDATE_COUNT (raised from 3 to 5 on real-data evidence) actual matches; when a curated, SIMBAD-verified RV standard of compatible spectral class is available, the velocity is measured against it instead and its own known RV added to the shift. Candidates are ranked/pre-selected by ccf_quality (a normalised correlation coefficient, comparable across templates - found to track trustworthiness far better than the classification RMS that originally picked the ranking) and checked by ccf_second_peak_ratio for an ambiguous, two-near-equal-peak correlation; a soft, advisory note flags when 2+ candidates disagree by more than 50 km/s (deliberately not a pass/fail gate - real data shows a benign disagreement, e.g. Alpha Cep's, can be larger than a problematic one, e.g. Electra's). The Auto-select button is removed - it now runs automatically on window open and spectrum change; the candidates table/report are sorted by quality and the RMS column is dropped. Also fixed: the search was not actually bounded to its stated +/-km/s window, letting a spurious peak thousands of km/s away win; and barycentric_velocity_correction was silently failing on every file (an astropy argument conflict), affecting both this tool's report and Manual Z's cz(bary) line. Gains a "Notes" tab. Validated on 15 real DUAO targets: Regulus, Alpha Cep, Procyon and Eta CrB land within a few km/s of literature or their own stated uncertainty; Electra, Arcturus, Alphecca and Alpha Her A remain confirmed failures, each with a different, only partly understood cause (Electra: an ambiguous/wrong peak, possibly a Be-star shell-line offset; Arcturus: the true peak loses by ~40% to a spurious one, traced to this spectrum's own anomalously shallow lines rather than the correlation itself; Alphecca: every candidate agrees on the same wrong answer, a blind spot the disagreement check cannot see by design; Alpha Her A: unexplained). Alcyone, Celaeno and Maia show a smaller, unexplained +6 to +10 km/s offset worth a closer look later.
-  DOCUMENTATION AND TESTS
-  - 282 checks: synthetic-data coverage for Radial velocity's cross-correlation (recovery/noise/error paths, the bounded-search fix, ccf_quality, ccf_second_peak_ratio, rv_measurement_is_reliable, load_rv_standards, spectral-type parsing) and for Auto Z (the zmax/min_lines fix, the line-width filter, the absorption-line catalog and emission/absorption kind filtering, the "Broad lines" detection fix).
-  STATUS: Completed - see the two consolidated bullets above for the method and the real-data validation results. Open items, carried forward rather than blocking this version: the FALLBACK path's own absolute accuracy (candidate's own MILES file, template assumed at v=0) is not yet separately checked against each star's known literature RV; Auto Z's stellar-absorption-line path (passive/early-type galaxies) is validated only on synthetic data, not yet on a real galaxy spectrum; Radial velocity's four confirmed failure cases (Electra, Arcturus, Alphecca, Alpha Her A) remain open, each with a different cause.
-  - Shiva_Spectro_V2.2.2.py archived 2026-11-24 (no longer distributed; the code lives on in
-    V2.2.8 via _shiva/): moved on the user's machine to "4 - Versions V2.2.1 - V2.2.5".
-
-V2.2.1 (2026-11-09)
   CALIBRATE - NEBULAR LINES MODE (new, third radio button "Nebular Lines Calibration")
-  - Principle: right click on an emission line; its centre is refined (Gaussian + baseline), a list of nebular lines with their exact air wavelengths is offered and the user confirms. Purpose: no more 0.7 to 0.9 A shifts caused by the rounded wavelengths of a lamp (NGC 1535 nebular-line cubic: RMS 0.19 A). Manual and Balmer modes are unchanged.
-  - Line table: Balmer (H-gamma 4340.47, H-beta 4861.33, H-alpha 6562.80), NP (the unblended [Ne III] 3868.76, [O III] 4958.91 and 5006.84; [O II] 3727, [N II] and [S II] removed: blended at low resolution), Helium (He II 4685.68, He I 5875.62 and 6678.15) and Telluric (O2 band heads 6277, 6867 and 7594 A, unticked by default).
-  - Line selector: a separate window lists the proposed lines (unused and, from two points on, inside the spectrum) grouped by type; any mix can be ticked; only the Balmer lines are ticked by default. It is opened with the mode, closed (with the grey proposals) when Wlen Fit is launched, and reopened with the 1D view or the "Line selector" button, which is greyed out unless the mode is selected.
-  - Proposals on the plot: grey (triangle + dotted line + name) while not validated, orange (dashed line + triangle, drawn first, thicker, on top) once validated; each validated line removes its candidate. A proposal is drawn only where the spectrum shows an emission or absorption feature, on the feature itself.
-  - Detection: a feature must stand 5 noises above the local continuum (a bump between two strong lines had been taken for an absorption line on NGC 1535). Before two validated points Shiva looks for the ticked series as a consistent set of features (every pair of anchors giving a plausible linear dispersion of 0.3 to 25 A/pixel, refitted, tolerance 20 A then 8 A after the refit); the search uses every proposed line, ranks the hypotheses by the number of lines they explain, and only the ticked ones are displayed (a strong [O III] is no longer taken for a Balmer line in a planetary nebula; ticking NP on a star no longer hides H-alpha). On Alpha Cep the five Balmer lines, H-alpha included, are found within 4 A. From two points on, the expected wavelength of every detected feature comes from the provisional solution (tolerance 60/40/20 A with 2/3/4+ points; the nearest-or-strongest feature within the tolerance is kept).
-  - Validation dialog (titled "Nebular line"): offers only the lines within +/-100 A of the most probable one (the line expected at the peak comes first; from two points on the candidates are sorted by a provisional low-degree estimate, used only for suggestions, never to calibrate). It waits until it is visible before grabbing the focus (Linux/WSL raised "grab failed: window not viewable" and no point was added); click errors are shown in a message box.
-  - Click: snapped to the nearest detected line (12 px), centre fitted in a window of half the distance to the nearest other detected line (4 to 15 px): two close lines such as [O III] 4959 and 5007 are no longer fitted as one (a click on 4959 gave 5007 on NGC 1535), so repeating the calibration gives the same residuals. The number of points is a minimum: more lines can be validated beyond it. The markers no longer rescale the plot at every validation (the spectrum used to shrink downwards).
-  - Final fit unchanged (same polynomial, same minimum of degree + 2 points, same monotonicity test). After it the mode reports a fit RMS above the mean spectral step of the solution (A per pixel, about 0.9 on Alpha Cep, 3.6 on NGC 1535) and a point whose residual exceeds 2 steps and 3 x RMS. HISTORY: "Wavelength calibration degree=... mode=nebular".
-  - Introduction text cut to three short lines.
-  - Validated on real data: planetary nebulae NGC 1535, IC 4593, M57, NGC 6210 and NGC 6572 (and the star Alpha Cep for the Balmer series).
-  CALIBRATE - OTHER
-  - Balmer mode: the fit no longer starts automatically at the last click; it starts when Wlen Fit is pressed (more lines than requested can be clicked, all are used). Fixed the "Missing wavelength" message when more points than the 6 Balmer lines were requested (Wlen Fit assigns the wavelengths if they are still missing).
-  - With a loaded calibration file, Show/Update 1D no longer adds the file points again to the points already validated.
-  - 2D and 1D plots no longer fail with "KeyError: Keyword 'OBJECT' not found" when the FITS header of the target has no OBJECT keyword (the title is then shown without the object name; OBJNAME is used first when present).
-  - Unexpected errors in a button or menu callback are now shown in a message box (with the details in the console) instead of failing silently; loading a 1D FITS spectrum without CRVAL1 gives a clear message instead of a KeyError, and library spectra without wavelength calibration are skipped.
-  - Saving a plot (Save plot...) no longer shows the "Plot saved." confirmation window; the path is printed in the console.
-  ANALYSE
-  - Spectral line series window: the NP column shows the element only (no "NP" or "Comets" in the names).
-  DISTRIBUTION
-  - Linux: V2.2.0 built on a recent system (glibc 2.38 or later) did not start on older ones ("version GLIBC_2.38 not found"). make_release build now finds the glibc needed by the Linux bundle, writes REQUIRES_GLIBC.txt in the archive and warns when it is newer than 2.35 (Ubuntu 22.04): build the Linux archive on the oldest system to support. README_public.md says so.
-  CODE
-  - Variables named "shift" no longer shadow scipy.ndimage.shift (Spyder warning).
-  DOCUMENTATION AND TESTS
-  - Specification: Claude doc "Cahier des charges - Calibration par raies nebuleuses". 31 new tests (215 checks). User guides (FR/EN) renumbered 2.2.1 with the new mode; V2.2.0 and its guides moved to archive/v2.2/.
-  - Shiva_Spectro_V2.2.1.py archived 2026-11-24 (no longer distributed; the code lives on in
-    V2.2.8 via _shiva/): moved on the user's machine to "4 - Versions V2.2.1 - V2.2.5".
+  - Principle: right click on an emission line; its centre is refined (Gaussian + baseline), a
+    list of nebular lines with their exact air wavelengths is offered and the user confirms.
+    Purpose: no more 0.7 to 0.9 A shifts caused by the rounded wavelengths of a lamp (NGC 1535
+    nebular-line cubic: RMS 0.19 A). Manual and Balmer modes are unchanged.
+  - Line table: Balmer (H-gamma 4340.47, H-beta 4861.33, H-alpha 6562.80), NP (the unblended [Ne
+    III] 3868.76, [O III] 4958.91 and 5006.84; [O II] 3727, [N II] and [S II] removed: blended
+    at low resolution), Helium (He II 4685.68, He I 5875.62 and 6678.15) and Telluric (O2 band
+    heads 6277, 6867 and 7594 A, +-1 A, unticked by default).
+  - Line selector: a separate window lists the proposed lines (unused and, from two points on,
+    inside the spectrum) grouped by type; any mix can be ticked; only the Balmer lines are
+    ticked by default. It is opened with the mode, closed (with the grey proposals) when Wlen
+    Fit is launched, and reopened with the 1D view or the "Line selector" button, which is
+    greyed out unless the mode is selected.
+  - Proposals on the plot: grey (triangle + dotted line + name) while not validated, orange
+    (dashed line + triangle, drawn first, thicker, on top) once validated; each validated line
+    removes its candidate. A proposal is drawn only where the spectrum shows an emission or
+    absorption feature, on the feature itself.
+
+  CALIBRATE - OTHER NEW SETTINGS
+  - New Offset fields for the sky background and a slit-tilt correction; the spectrum trace and
+    the sky bands are now overlaid directly on the 2D-Plots.
+  - A manual patch (retouching) tool for a local correction of the spectrum, shared with
+    Calculate.
+
+  REDUCE
+  - New Save/Load buttons for the computed instrumental response, to reuse one already measured
+    instead of recomputing it every time.
+
+  CALCULATE
+  - New "Continuum" save option (radio button).
+  - New Resampling step, next to Cut: reinterpolates the spectrum on a regular wavelength grid.
+  - New Filters section: a choice between no filter, Savitzky-Golay (polynomial degree, window
+    size), a Gaussian filter (sigma) or a median filter (window size).
+  - The manual patch tool, shared with Calibrate.
+
+  ANALYSE - COMBINED STELLAR CLASSIFICATION (Analyse Star)
+  - Finer classification criterion: instead of a single continuum-fit score, a star's spectral
+    type is now ranked by combining three mismatches against the Pickles reference library -
+    continuum shape, diagnostic-line equivalent widths and, for G/K/M candidates, molecular
+    (TiO) band strength - each rescaled to a common relative scale, then combined with a per-
+    spectral- class weighting of the continuum/line/band split (a hot star is judged mostly on
+    its lines, a cool one more on its continuum and bands).
+  - Validated by a leave-one-out test on the 887 MILES reference stars: at the 1.2x threshold,
+    79.7% exact spectral class and 21.1% exact subtype agreement, 39.3% within one subtype, mean
+    distance 5.7 subtypes - every looser threshold tested (1.3x, 1.4x and above, no guard)
+    scores worse on every measure.
+  - New documentation: doc/Shiva_Documentation_Analyse_Star.docx (French) and
+    doc/Shiva_Documentation_Analyse_Star_EN.docx (English) describe the full method and
+    validation.
+
+  ANALYSE - AUTOMATIC REDSHIFT: AUTO Z AND MANUAL Z
+  - New "Auto Z" tool: finds the redshift z that lines up several of a spectrum's detected lines
+    against a catalogue of known galaxy/quasar/nebula emission lines and stellar absorption
+    lines (Ca II H&K, G band, Mg b, Na D, Ca II triplet - covering passive/early-type galaxies
+    with no significant emission the same way as emission-line objects). Each candidate line
+    passes a line-shape fit first, to reject cosmic-ray-like spikes; a "Broad lines (type 1
+    AGN/quasar)" option widens the search for a genuine broad quasar line. Validated on real
+    spectra: Mrk 304 correctly recovered (z=0.065); PG 1718+481 correctly declined (only one
+    usable catalogue line at its real z, where Manual Z is the right tool); QSO B1422+231
+    (z=3.62) correctly recovered.
+  - New "Manual Z" tool: computes z from a single identified line (picked on the graph, or typed
+    as an approximate observed wavelength), for an object where Auto Z's multi-line cross-check
+    cannot apply.
+  - New "Redshift" frame (next to Continuum/Degree/Show Peak): a Redshift field, filled in by
+    Auto Z, Manual Z or SNID, or editable by hand, and a "De-redshift" button that divides the
+    selected spectrum's wavelengths by (1+z) directly on the graph. A new "UV" column in the
+    Line Series window (500-4000 A, one family per chemical element) helps check a de-redshifted
+    spectrum, sourced from Auto Z/Manual Z's own catalogue, the SDSS composite quasar line list
+    (vanden Berk et al. 2001, ApJS 122, 549), NIST's Handbook of Basic Atomic Spectroscopic Data
+    and one solar/stellar coronal doublet.
+
+  ANALYSE - RADIAL VELOCITY (new)
+  - New "Radial velocity" tool: measures a star's radial velocity by cross-correlation against a
+    reference template (the IRAF fxcor / ISIS technique), complementary to Auto Z and suited to
+    small stellar Doppler shifts rather than cosmological redshift. The template is auto-
+    selected directly from the local MILES library (about 985 references); when a curated,
+    SIMBAD-verified radial-velocity standard of a compatible spectral class is available, the
+    velocity is measured against it instead, with its own known RV added to the measured shift.
+    The best matches are grouped into agreement clusters (velocity, half-spread, average
+    quality, cluster size) rather than shown one by one.
+
+  ANALYSE - SMALL SOLAR SYSTEM BODIES: COMETS AND ASTEROIDS (new)
+  - New Small Bodies tools (Analyse toolbar): Comets and Asteroids. Both query JPL Horizons for
+    the object's ephemeris on demand (heliocentric and geocentric distance, phase angle), keyed
+    on the object name and the exposure date, with a manual-entry fallback.
+  - Comets: measures the strength of the C2, CN, C3 and NH2 emission bands above a locally
+    fitted continuum, reported against heliocentric distance (no Afrho: the slit/aperture
+    geometry is not available).
+  - Asteroids: a reflectance spectrum (the target divided by a solar analog - the local Pickles
+    G2V template, or a loaded observed analog), a visible-slope taxonomic hint (S/V-like versus
+    C-complex), and, when the spectrum's range allows it, the centre and depth of the 1-micron
+    and 2-micron absorption bands.
+
+  ANALYSE - SUPERNOVAE: AUTO SN AND SNID (new)
+  - New SNID button: automatic supernova typing by cross-correlation against a bank of about
+    6400 reference spectra (types Ia, Ib, Ic, II and more specialised classes) from the open-
+    source SNID-SAGE project (Fiorenzo Stoppa, 2025), reused unchanged; the method itself is
+    rewritten in Python after Blondin & Tonry (2007). A match is kept "good" at rlap >= 5 (as in
+    Blondin & Tonry); the majority type among the good matches is qualified "firm" (at least 90%
+    share), "probable" (at least 50%) or "ambiguous" (below), with its median redshift sent
+    directly to the Redshift frame.
+  - New Auto SN button: automates, for a supernova spectrum taken on a host-galaxy background,
+    the subtraction S1 - k(L).S2 (the SN+host spectrum minus a scaled host template) by
+    searching several window sizes L and keeping the one giving the best resulting SNID typing -
+    no subtraction parameter to set by hand.
+  - Validated against the SNID-SAGE bank itself and 36 real amateur spectra (BAA database)
+    already reduced by other pipelines (31 of 36 correctly typed).
+  - New documentation: doc/Shiva_Documentation_Supernovae.docx (French) and
+    doc/Shiva_Documentation_Supernovae_EN.docx (English).
+
+  DOCUMENTATION
+  - Two new documents, each in French and English: Analyse Star (stellar classification
+    principles) and Supernovae (SNID/Auto SN principles). The user guide, and the dereddening
+    and planetary nebula documentation, are all updated for this version.
 
 V2.2.0 (2026-11-08)
   GENERAL
-  - New version; starting point = V2.1.5 (kept in archive/v1.5-v2.1/). V2.1.5 was never compiled: its changes (below) are part of this version, which is the first one compiled after the planetary nebula validation and the code review.
+  - New version; starting point = V2.1.5 (kept in archive/v1.5-v2.1/). V2.1.5 was never
+    compiled: its changes (below) are part of this version, which is the first one compiled
+    after the planetary nebula validation and the code review.
   VALIDATION
-  - Validation on real data before compilation: planetary nebulae IC 4593, M57, NGC 6210, NGC 6572 and NGC 1535 (calibration with nebular lines, instrumental response, Balmer decrement, dereddening, Analyse NP report).
+  - Validation on real data before compilation: planetary nebulae IC 4593, M57, NGC 6210, NGC
+    6572 and NGC 1535 (calibration with nebular lines, instrumental response, Balmer decrement,
+    dereddening, Analyse NP report).
   CODE
-  - Code review, scikit-learn removed (NumPy RANSAC), docstrings everywhere, documentation and user guide renumbered 2.2.0: see the V2.1.5 entries below.
+  - Code review, scikit-learn removed (NumPy RANSAC), docstrings everywhere, documentation and
+    user guide renumbered 2.2.0: see the V2.1.5 entries below.
   DOCUMENTATION
-  - New English user guide (doc/Shiva_Guide_User_2_2_0_EN.docx, made from the French guide by doc/make_english_guide.py and published by the sync step). French guide: the text about the removed 1D cosmic-ray rejection (Reject cosmics, Cosmics counter) is replaced by the description of the current behaviour.
+  - New English user guide (doc/Shiva_Guide_User_2_2_0_EN.docx, made from the French guide by
+    doc/make_english_guide.py and published by the sync step). French guide: the text about the
+    removed 1D cosmic-ray rejection (Reject cosmics, Cosmics counter) is replaced by the
+    description of the current behaviour.
 
 V2.1.5 (2026-11-07)
   CALIBRATE
-  - Calibrate: the 1D cosmic-ray rejection ("Reject cosmics (1D)", threshold and counter) is removed. It deleted the samples at the top of narrow emission lines (1 to 2 px: Hbeta, [O III] 4959/5007, Halpha, He II 4686...), leaving holes in the wavelength grid and falsifying the line fluxes of the planetary nebula analysis (NGC 1535). The 1D extraction now keeps every pixel; cosmic rays and hot pixels are handled in 2D (master dark, sigma clipping over the frames). Spectra saved with earlier versions have these holes and must be extracted again.
-  - Calibrate: "Sigma Cliping" (rejection over the frames of the stack) is now ticked by default, as the remaining protection against cosmic rays.
+  - Calibrate: the 1D cosmic-ray rejection ("Reject cosmics (1D)", threshold and counter) is
+    removed. It deleted the samples at the top of narrow emission lines (1 to 2 px: Hbeta, [O
+    III] 4959/5007, Halpha, He II 4686...), leaving holes in the wavelength grid and falsifying
+    the line fluxes of the planetary nebula analysis (NGC 1535). The 1D extraction now keeps
+    every pixel; cosmic rays and hot pixels are handled in 2D (master dark, sigma clipping over
+    the frames). Spectra saved with earlier versions have these holes and must be extracted
+    again.
+  - Calibrate: "Sigma Cliping" (rejection over the frames of the stack) is now ticked by
+    default, as the remaining protection against cosmic rays.
   REDUCE
-  - Reduce: the dereddening history line now reads "on the loaded spectrum (response, if any, already applied)" instead of "on the raw spectrum (no instrumental response)", which was misleading when the loaded spectrum had already been corrected for the response (response, Cut, reload, dereddening).
+  - Reduce: the dereddening history line now reads "on the loaded spectrum (response, if any,
+    already applied)" instead of "on the raw spectrum (no instrumental response)", which was
+    misleading when the loaded spectrum had already been corrected for the response (response,
+    Cut, reload, dereddening).
   ANALYSE
-  - Analyse NP, Balmer decrement (Reduce) and Analyse Star tolerate a wavelength calibration error: the measurement windows follow the local position of each line (shift measured on the bright lines H gamma, H beta, [O III] 4959/5007, He I 5876, H alpha, He I 6678, [Ar III] 7136 and interpolated), and are widened for the broader red lines (H alpha was truncated with FWHM ~9 A). A CALIBRATION SHIFTS note lists the shifts and warns above 2 A; the Balmer decrement search window is +/- 12 A; Analyse Star recentres the Balmer and Ca II windows and mentions the shift in its evidence. New functions calibration_shifts and shift_function; deblending now also covers [N II] + H alpha and [S II] + He I 6678 (window 6655-6760 A, so that He I 6678 is constrained). Reduce, Balmer decrement: the side bands of H alpha are now 20 A further out, clear of [N II] 6548 and 6584 (they raised the continuum and lowered the H alpha flux by about 15 % in NGC 6572: H alpha/H beta 3.20 instead of 3.71, E(B-V) 0.115 instead of 0.264); the Dereddening notes (FR and EN) say so. Analyse NP, He II 4686 detection: the background bands (12 to 22 A from the line) are widened to 12 + 3.2 pixels so that they always hold 3 samples on each side; at 3.64 A/pixel the test answered "insufficient local background" depending on the pixel phase (NGC 1535). Before, a +7 A shift (IC 4593) cut the H alpha flux and gave H alpha/H beta far from 2.86.
-  - Analyse NP: blended lines are now separated by Gaussian fits (one common wavelength shift and one width per group, the width being imposed from H beta, [O III] 5007 and H alpha; straight baseline): H gamma + [O III] 4363, [Ar IV] 4711 + He I 4713 (fixed at 0.045 x He I 5876) + [Ar IV] 4740, [Ne III] 3967 + H epsilon. A fitted line replaces the fixed-window flux only above 2 sigma; the rows are marked "(deblended)" and the BLENDED LINES note gives the shifts, widths and fluxes. Before, the fixed window of [O III] 4363 took the wing of H gamma and hid the line (NGC 1535). New functions gaussian_peak_fit, reference_fwhm, deblend_lines, Analyse_Spectrum.deblend_np.
-  - Line Analysis (Alt + right click between two points, Calibrate and Analyse; formerly the FWHM measurement): the continuum is the straight line between the two points (mean of 3 pixels at each end, drawn in grey); the label gives centre, FWHM (A, km/s and resolving power R = lambda/FWHM), equivalent width (positive in absorption, negative in emission) and depth (absorption) or height (emission) in % of the continuum, each with its uncertainty. The Gaussian is fitted with a free offset; the uncertainties come from the fit residuals and are increased for correlated noise. An interval that is too narrow (line not back to the continuum at the ends, fewer than 9 points) is refused with a message. The "Peak" value is removed. Labels and help texts renamed "Line Analysis".
+  - Analyse NP, Balmer decrement (Reduce) and Analyse Star tolerate a wavelength calibration
+    error: the measurement windows follow the local position of each line (shift measured on the
+    bright lines H gamma, H beta, [O III] 4959/5007, He I 5876, H alpha, He I 6678, [Ar III]
+    7136 and interpolated), and are widened for the broader red lines (H alpha was truncated
+    with FWHM ~9 A). A CALIBRATION SHIFTS note lists the shifts and warns above 2 A; the Balmer
+    decrement search window is +/- 12 A; Analyse Star recentres the Balmer and Ca II windows and
+    mentions the shift in its evidence. New functions calibration_shifts and shift_function;
+    deblending now also covers [N II] + H alpha and [S II] + He I 6678 (window 6655-6760 A, so
+    that He I 6678 is constrained). Reduce, Balmer decrement: the side bands of H alpha are now
+    20 A further out, clear of [N II] 6548 and 6584 (they raised the continuum and lowered the H
+    alpha flux by about 15 % in NGC 6572: H alpha/H beta 3.20 instead of 3.71, E(B-V) 0.115
+    instead of 0.264); the Dereddening notes (FR and EN) say so. Analyse NP, He II 4686
+    detection: the background bands (12 to 22 A from the line) are widened to 12 + 3.2 pixels so
+    that they always hold 3 samples on each side; at 3.64 A/pixel the test answered
+    "insufficient local background" depending on the pixel phase (NGC 1535). Before, a +7 A
+    shift (IC 4593) cut the H alpha flux and gave H alpha/H beta far from 2.86.
+  - Analyse NP: blended lines are now separated by Gaussian fits (one common wavelength shift
+    and one width per group, the width being imposed from H beta, [O III] 5007 and H alpha;
+    straight baseline): H gamma + [O III] 4363, [Ar IV] 4711 + He I 4713 (fixed at 0.045 x He I
+    5876) + [Ar IV] 4740, [Ne III] 3967 + H epsilon. A fitted line replaces the fixed-window
+    flux only above 2 sigma; the rows are marked "(deblended)" and the BLENDED LINES note gives
+    the shifts, widths and fluxes. Before, the fixed window of [O III] 4363 took the wing of H
+    gamma and hid the line (NGC 1535). New functions gaussian_peak_fit, reference_fwhm,
+    deblend_lines, Analyse_Spectrum.deblend_np.
+  - Line Analysis (Alt + right click between two points, Calibrate and Analyse; formerly the
+    FWHM measurement): the continuum is the straight line between the two points (mean of 3
+    pixels at each end, drawn in grey); the label gives centre, FWHM (A, km/s and resolving
+    power R = lambda/FWHM), equivalent width (positive in absorption, negative in emission) and
+    depth (absorption) or height (emission) in % of the continuum, each with its uncertainty.
+    The Gaussian is fitted with a free offset; the uncertainties come from the fit residuals and
+    are increased for correlated noise. An interval that is too narrow (line not back to the
+    continuum at the ends, fewer than 9 points) is refused with a message. The "Peak" value is
+    removed. Labels and help texts renamed "Line Analysis".
   CODE
-  - Code review (no change of behaviour except where stated): removed the dead code (functions gauss and global_continumm, unused parameters and attributes); Balmer wavelengths defined once (H_ALPHA_AIR, H_BETA_AIR, H_GAMMA_AIR; the values used by Lx and the Balmer decrement changed by 0.01 to 0.02 A); apply_shifts, find_trace_bounds and find_manual_trace declared static; global functions regrouped by theme (robust fitting, measurement, nebular conditions, plots); docstring on every function, method and class.
-  - scikit-learn is no longer needed: the robust trace fit (Calibrate, bounds and polynomial trace) uses the new global function ransac_polyfit written with NumPy (same defaults as RANSACRegressor: minimal samples, inlier threshold = median absolute deviation, 100 trials, stop probability 0.99, fixed seed so the result is reproducible). Four new tests.
-  - Calibrate create_stack reads the FITS images with a with block (file closed even on error). Reduce run_calibration now ends with finish_spectrum (the continuum and maximum of the final spectrum were computed twice in two copies of the same code).
+  - Code review (no change of behaviour except where stated): removed the dead code (functions
+    gauss and global_continumm, unused parameters and attributes); Balmer wavelengths defined
+    once (H_ALPHA_AIR, H_BETA_AIR, H_GAMMA_AIR; the values used by Lx and the Balmer decrement
+    changed by 0.01 to 0.02 A); apply_shifts, find_trace_bounds and find_manual_trace declared
+    static; global functions regrouped by theme (robust fitting, measurement, nebular
+    conditions, plots); docstring on every function, method and class.
+  - scikit-learn is no longer needed: the robust trace fit (Calibrate, bounds and polynomial
+    trace) uses the new global function ransac_polyfit written with NumPy (same defaults as
+    RANSACRegressor: minimal samples, inlier threshold = median absolute deviation, 100 trials,
+    stop probability 0.99, fixed seed so the result is reproducible). Four new tests.
+  - Calibrate create_stack reads the FITS images with a with block (file closed even on error).
+    Reduce run_calibration now ends with finish_spectrum (the continuum and maximum of the final
+    spectrum were computed twice in two copies of the same code).
   DOCUMENTATION
-  - Documentation: English versions of the dereddening and planetary nebula notes (doc/Shiva_Documentation_Dereddening_EN.docx, doc/Shiva_Documentation_Planetary_Nebulae_EN.docx, made from the French ones by doc/make_english_docs.py); the planetary nebula note now describes the deblending of blended lines and the response check (Hgamma/Hbeta).
+  - Documentation: English versions of the dereddening and planetary nebula notes
+    (doc/Shiva_Documentation_Dereddening_EN.docx,
+    doc/Shiva_Documentation_Planetary_Nebulae_EN.docx, made from the French ones by
+    doc/make_english_docs.py); the planetary nebula note now describes the deblending of blended
+    lines and the response check (Hgamma/Hbeta).
 
 V2.1.4 (2026-11-07)
   GENERAL
   - New version; starting point = V2.1.3 (kept in archive/v1.5-v2.1/).
   CONFIGURATION
-  - Configuration file: a relative folder (library_directory = ./_Reduction_Instrumentale) is taken from the folder of the program, not from the working directory (Search Miles could not find catalogue.json once the working directory was changed). The release tool ships build/shiva_config_default.ini (default settings) in the archives instead of the personal shiva_config.ini.
-  - New configuration file shiva_config.ini (beside the script or Shiva.exe; shipped with the built-in default values, the program works without it): default working directory (start_directory, used only if it exists), show_pickles (false hides the "Pickles Reference" frame of Reduce; the Pickles library stays used by Analyse Star), wavelength limits wlmin/wlmax, Calibrate defaults (poly_deg, poly_deg_points, nb_points, cutout_width), telluric floor and telluric bands, folder of the reference libraries, default Search Miles radius. A missing key or a wrong value keeps the default and is reported in the console; changes apply at the next start. The file is read with or without BOM (Notepad) and in UTF-8 or Windows ANSI; quotes around the start directory are ignored; folders are written in Linux notation (/mnt/d/Spectro) and converted to a drive letter (D:/Spectro) under Windows (start_directory and library_directory); the console says which file and which start directory are used.
+  - Configuration file: a relative folder (library_directory = ./_Reduction_Instrumentale) is
+    taken from the folder of the program, not from the working directory (Search Miles could not
+    find catalogue.json once the working directory was changed). The release tool ships
+    build/shiva_config_default.ini (default settings) in the archives instead of the personal
+    shiva_config.ini.
+  - New configuration file shiva_config.ini (beside the script or Shiva.exe; shipped with the
+    built-in default values, the program works without it): default working directory
+    (start_directory, used only if it exists), show_pickles (false hides the "Pickles Reference"
+    frame of Reduce; the Pickles library stays used by Analyse Star), wavelength limits
+    wlmin/wlmax, Calibrate defaults (poly_deg, poly_deg_points, nb_points, cutout_width),
+    telluric floor and telluric bands, folder of the reference libraries, default Search Miles
+    radius. A missing key or a wrong value keeps the default and is reported in the console;
+    changes apply at the next start. The file is read with or without BOM (Notepad) and in UTF-8
+    or Windows ANSI; quotes around the start directory are ignored; folders are written in Linux
+    notation (/mnt/d/Spectro) and converted to a drive letter (D:/Spectro) under Windows
+    (start_directory and library_directory); the console says which file and which start
+    directory are used.
   DISTRIBUTION AND REPOSITORY
-  - New release tool build/make_release.py (wrappers build/compil.bat and build/compil.sh): "build" compiles with PyInstaller and packs Shiva_V<version>_Windows.zip or Shiva_V<version>_Linux.tar.gz (program, shiva_config.ini and _Reduction_Instrumentale with the databases) in dist/release/; "sync" copies RELEASES.txt and the user guide into the public repository (commit + push); "publish" creates the GitHub release of the public repository with the archives; "all" does the three. The source code stays in the private repository.
-  - Public repository: README rewritten (description of Shiva, modules, download and installation, documentation, credits); it is kept as build/README_public.md and copied by the sync step.
+  - New release tool build/make_release.py (wrappers build/compil.bat and build/compil.sh):
+    "build" compiles with PyInstaller and packs Shiva_V<version>_Windows.zip or
+    Shiva_V<version>_Linux.tar.gz (program, shiva_config.ini and _Reduction_Instrumentale with
+    the databases) in dist/release/; "sync" copies RELEASES.txt and the user guide into the
+    public repository (commit + push); "publish" creates the GitHub release of the public
+    repository with the archives; "all" does the three. The source code stays in the private
+    repository.
+  - Public repository: README rewritten (description of Shiva, modules, download and
+    installation, documentation, credits); it is kept as build/README_public.md and copied by
+    the sync step.
   DOCUMENTATION
-  - New documentation doc/Shiva_Documentation_Nebuleuses_Planetaires.docx: principles of the planetary nebula analysis (line measurement, PN criterion, excitation class, electron temperature and density, uncertainties, limits). Published in the public repository by the sync step.
+  - New documentation doc/Shiva_Documentation_Nebuleuses_Planetaires.docx: principles of the
+    planetary nebula analysis (line measurement, PN criterion, excitation class, electron
+    temperature and density, uncertainties, limits). Published in the public repository by the
+    sync step.
 
 V2.1.3 (2026-11-07)
   GENERAL
-  - Start of the version: file Shiva_Spectro_V2.1.3.py (version number only); V2.1.2 moved to archive/v1.5-v2.1/.
+  - Start of the version: file Shiva_Spectro_V2.1.3.py (version number only); V2.1.2 moved to
+    archive/v1.5-v2.1/.
   TEXTS AND TITLES (ENGLISH)
-  - Classify Star: all texts translated to English (summary, results table headers, "Method and justification" notes and cautions, error messages). Classify NP was already in English.
-  - Window titles "Star Analysis" and "Planetary Nebula Analysis"; buttons "Analyse Star" and "Analyse NP"; star notes tab renamed "Notes".
-  - Console traces, HISTORY lines, FITS header comments, error and dialog messages are all in English.
+  - Classify Star: all texts translated to English (summary, results table headers, "Method and
+    justification" notes and cautions, error messages). Classify NP was already in English.
+  - Window titles "Star Analysis" and "Planetary Nebula Analysis"; buttons "Analyse Star" and
+    "Analyse NP"; star notes tab renamed "Notes".
+  - Console traces, HISTORY lines, FITS header comments, error and dialog messages are all in
+    English.
   HOME PAGE AND ABOUT
-  - About: new menu item after Miles with the credits (Pro-Am collaboration with the Observatoire de la Cote d'Azur, Pickles, MILES and CSFD databases, CDS/SIMBAD, planetary nebula and dereddening references), with clickable web links.
-  - About window: text revised by the author (headings in capitals except "CDS, Strasbourg", no gap between consecutive headings).
-  - Home page: instructions text revised by the author (Reduce, Calculate and Analyse lines); Simbad, Miles and About entries added.
-  - Home page text of Reduce shortened; the "E(B-V) Calculation" title uses the default system font (identical on Windows).
+  - About: new menu item after Miles with the credits (Pro-Am collaboration with the
+    Observatoire de la Cote d'Azur, Pickles, MILES and CSFD databases, CDS/SIMBAD, planetary
+    nebula and dereddening references), with clickable web links.
+  - About window: text revised by the author (headings in capitals except "CDS, Strasbourg", no
+    gap between consecutive headings).
+  - Home page: instructions text revised by the author (Reduce, Calculate and Analyse lines);
+    Simbad, Miles and About entries added.
+  - Home page text of Reduce shortened; the "E(B-V) Calculation" title uses the default system
+    font (identical on Windows).
   CALIBRATE
-  - Calibrate: percentages added to the hot pixels, sigma clipping and reject cosmics counters. Nothing is shown at stacking time; after the 2D Plot (the trace is then known) they are restricted to the extraction windows ("Hot pixels", "Rejected"), "Cosmics" after the 1D extraction. The lines are erased at each new 2D Plot, and show 0 (0.00%) when an active option rejected nothing.
-  - Calibrate: the three result labels (hot pixels, rejected, cosmics) have a fixed width so that the panel no longer widens at the 2D Plot and pushes the radio buttons to the right.
-  - Calibrate: the 1D Plot no longer rewrites the "Hot pixels" and "Rejected" lines, which are set only by the 2D Plot (only "Cosmics" is updated by the 1D extraction).
-  - Calibrate: changing "Nb points" or "Poly. deg" of the points fit does nothing on the graph and keeps the calibration points already placed; changing "Nb points" updates the label colour and the "Wlen Fit" button (enabled when the number of points placed is equal or greater).
+  - Calibrate: percentages added to the hot pixels, sigma clipping and reject cosmics counters.
+    Nothing is shown at stacking time; after the 2D Plot (the trace is then known) they are
+    restricted to the extraction windows ("Hot pixels", "Rejected"), "Cosmics" after the 1D
+    extraction. The lines are erased at each new 2D Plot, and show 0 (0.00%) when an active
+    option rejected nothing.
+  - Calibrate: the three result labels (hot pixels, rejected, cosmics) have a fixed width so
+    that the panel no longer widens at the 2D Plot and pushes the radio buttons to the right.
+  - Calibrate: the 1D Plot no longer rewrites the "Hot pixels" and "Rejected" lines, which are
+    set only by the 2D Plot (only "Cosmics" is updated by the 1D extraction).
+  - Calibrate: changing "Nb points" or "Poly. deg" of the points fit does nothing on the graph
+    and keeps the calibration points already placed; changing "Nb points" updates the label
+    colour and the "Wlen Fit" button (enabled when the number of points placed is equal or
+    greater).
   REDUCE
-  - Reduce, telluric correction: the O2 B band now starts at 6850 A (was 6860 A) so that the weak absorption on its blue side is corrected too.
-  - Reduce, telluric correction: the reference transmission of each band is shifted (within +/-10 A) onto the absorption of the target before it is applied (the wavelength scales of target and reference can differ by a few Angstrom in the red). This removes the over-correction (emission-like peak) near the head of the O2 B band at 6870 A. The shifts used are written in the console and in the HISTORY line of the telluric correction.
+  - Reduce, telluric correction: the O2 B band now starts at 6850 A (was 6860 A) so that the
+    weak absorption on its blue side is corrected too.
+  - Reduce, telluric correction: the reference transmission of each band is shifted (within
+    +/-10 A) onto the absorption of the target before it is applied (the wavelength scales of
+    target and reference can differ by a few Angstrom in the red). This removes the over-
+    correction (emission-like peak) near the head of the O2 B band at 6870 A. The shifts used
+    are written in the console and in the HISTORY line of the telluric correction.
   ANALYSE NP
-  - Planetary nebula analysis: partial excitation class (Gurzadyan) without He II detection (classes 1-3 from [O III]/H beta, range from the 3-sigma He II limit); electron temperature and density derived from [O III], [S II] and [Ar IV] ratios with PyNeb-computed grids, also from partial data (3-sigma limits, assumed Ne = 100 cm-3 or Te = 10000 K, flagged); notes restructured with descriptions of the criteria and of the Excitation, Temperature and Density data; the small text after "permissive" removed.
-  - Planetary nebula analysis: Te and Ne are iterated to a consistent solution and the densities are recomputed at the final Te; when Te is only a limit (e.g. [O III] 4363 not detected) the densities use that limit instead of an assumed 10000 K.
+  - Planetary nebula analysis: partial excitation class (Gurzadyan) without He II detection
+    (classes 1-3 from [O III]/H beta, range from the 3-sigma He II limit); electron temperature
+    and density derived from [O III], [S II] and [Ar IV] ratios with PyNeb-computed grids, also
+    from partial data (3-sigma limits, assumed Ne = 100 cm-3 or Te = 10000 K, flagged); notes
+    restructured with descriptions of the criteria and of the Excitation, Temperature and
+    Density data; the small text after "permissive" removed.
+  - Planetary nebula analysis: Te and Ne are iterated to a consistent solution and the densities
+    are recomputed at the final Te; when Te is only a limit (e.g. [O III] 4363 not detected) the
+    densities use that limit instead of an assumed 10000 K.
   FITS HISTORY
-  - FITS HISTORY: a repeated operation (second click on 1D-Plots, return to the 1D view) no longer writes the same line again; a step re-run with other settings replaces its previous line.
-  - FITS HISTORY: the "Hot pixels interpolated" line is no longer written (no separate line exists for sigma clipping or cosmics; their settings stay in the "2D processing" line).
-  - FITS HISTORY (Reduce): one line per step whatever the number of clicks on Calibrate: instrumental response, telluric correction, dereddening (3 lines at most). A step re-run replaces its previous line; the telluric line disappears when the correction is no longer applied. Lines longer than a FITS card (72 characters) are now recognised whole, so they are no longer duplicated or cut.
-  - Calculate: the history of spectrum B is copied one logical line at a time into the result (a line stored on several FITS cards was cut into fragments, and a line repeated in B was copied twice); recalculating never accumulates lines, the result being rebuilt from the loaded spectrum each time.
+  - FITS HISTORY: a repeated operation (second click on 1D-Plots, return to the 1D view) no
+    longer writes the same line again; a step re-run with other settings replaces its previous
+    line.
+  - FITS HISTORY: the "Hot pixels interpolated" line is no longer written (no separate line
+    exists for sigma clipping or cosmics; their settings stay in the "2D processing" line).
+  - FITS HISTORY (Reduce): one line per step whatever the number of clicks on Calibrate:
+    instrumental response, telluric correction, dereddening (3 lines at most). A step re-run
+    replaces its previous line; the telluric line disappears when the correction is no longer
+    applied. Lines longer than a FITS card (72 characters) are now recognised whole, so they are
+    no longer duplicated or cut.
+  - Calculate: the history of spectrum B is copied one logical line at a time into the result (a
+    line stored on several FITS cards was cut into fragments, and a line repeated in B was
+    copied twice); recalculating never accumulates lines, the result being rebuilt from the
+    loaded spectrum each time.
   SEARCH MILES AND CATALOGUE
-  - Search Miles: the columns "SIMBAD reference" and "MILES ID" are removed; "Stellar Class" and "Magnitude" (V, read in SIMBAD for the listed stars, filled a moment after the list and left empty if SIMBAD does not answer) are added after "Separation".
-  - Search Miles: Stellar Class and Magnitude are read from the catalogue record (fields sp_type and v_mag) when present, SIMBAD being asked only for the stars not described. New tool tools/complete_miles_catalogue.py completes miles_lib/catalogue.json once and for all from SIMBAD (by name, then by position; backup kept as catalogue.json.bak); the catalogue file is chosen in an Open File window.
-  - Catalogue tool: the spectral type, Teff, log g and [Fe/H] of the MILES stars are read in paramsMILES_v9.1.txt (same folder as catalogue.json, matched on the MILES id) and written into the catalogue without Internet; SIMBAD is then used only for the V magnitude and for stars the table does not describe (--no-simbad to skip it). The table has priority over SIMBAD for the spectral type. SIMBAD is queried on the Harvard mirror first, then Strasbourg (the server that answers is kept). The tool writes a trace in the console (one line per batch and per star) and stops after three batches without answer.
+  - Search Miles: the columns "SIMBAD reference" and "MILES ID" are removed; "Stellar Class" and
+    "Magnitude" (V, read in SIMBAD for the listed stars, filled a moment after the list and left
+    empty if SIMBAD does not answer) are added after "Separation".
+  - Search Miles: Stellar Class and Magnitude are read from the catalogue record (fields sp_type
+    and v_mag) when present, SIMBAD being asked only for the stars not described. New tool
+    tools/complete_miles_catalogue.py completes miles_lib/catalogue.json once and for all from
+    SIMBAD (by name, then by position; backup kept as catalogue.json.bak); the catalogue file is
+    chosen in an Open File window.
+  - Catalogue tool: the spectral type, Teff, log g and [Fe/H] of the MILES stars are read in
+    paramsMILES_v9.1.txt (same folder as catalogue.json, matched on the MILES id) and written
+    into the catalogue without Internet; SIMBAD is then used only for the V magnitude and for
+    stars the table does not describe (--no-simbad to skip it). The table has priority over
+    SIMBAD for the spectral type. SIMBAD is queried on the Harvard mirror first, then Strasbourg
+    (the server that answers is kept). The tool writes a trace in the console (one line per
+    batch and per star) and stops after three batches without answer.
   CODE
-  - The release comments are removed from the header of the source file (they are all in this file).
+  - The release comments are removed from the header of the source file (they are all in this
+    file).
   DOCUMENTATION
-  - Documentation: user guide renamed Shiva_Guide_utilisateur_2_1_3.docx and updated; maintenance documentation regenerated (new functions, notes); tests extended to 128 checks.
+  - Documentation: user guide renamed Shiva_Guide_utilisateur_2_1_3.docx and updated;
+    maintenance documentation regenerated (new functions, notes); tests extended to 128 checks.
 
 V2.1.2 (2026-11-06/07)
   REDUCE
-  - Reduce: optional dereddening (interstellar extinction, Cardelli-Clayton-Mathis 1989) in the Miles frame: E(B-V) and Rv entered by the user, applied after the instrumental response and the telluric correction; not applied in Pickles mode (the response then absorbs the colour of the target); DEREDDEN, EBV and RV keywords written, a spectrum already dereddened is refused. The corrected-spectrum plot shows Initial / Instrumental response / Dereddened (blue, orange, purple). Balmer decrement (Halpha/Hbeta -> E(B-V)) measured on the instrument-corrected spectrum, with a button that fills the dereddening field. An "Object type" list (star, nebula, galaxy, AGN, supernova, manual) sets Rv, the intrinsic Ha/Hb, shows the typical E(B-V) and how to obtain it, and shows the Balmer tools only when relevant.
-  - Reduce: "Dust Map" button (E(B-V) Calculation): reads the CSFD dust map (Chiang 2023, SFD corrected for the cosmic infrared background) from the file csfd_lib/csfd_ebv.fits of the reference library (HEALPix, RING, Galactic; read without healpy), at the target position (header RA/DEC or SIMBAD name). Value x 0.86 (CSFD_SCALE, SFD scale recalibrated by Schlafly & Finkbeiner 2011). Total Galactic reddening: an upper limit for a star.
-  - Reduce: three frames, each with its own Calibrate button: Pickles Reference, Miles Reference (response + telluric) and Dereddening. Dereddening works after the instrumental response if there is one, otherwise on the raw target spectrum; the Balmer decrement follows the same rule. After a Pickles calibration the Miles and Dereddening frames are greyed (the Pickles response absorbs the colour of the target) until a new target or Clear All.
-  - Reduce: Balmer decrement windows adapt to the spectral sampling and follow the line peak; negative E(B-V) shown in red with a warning; Reduce keeps its response when coming back from another module.
-  - Home page text for Reduce shortened; module renamed "Instrumental Reduction, Telluric Correction and Dereddening".
+  - Reduce: optional dereddening (interstellar extinction, Cardelli-Clayton-Mathis 1989) in the
+    Miles frame: E(B-V) and Rv entered by the user, applied after the instrumental response and
+    the telluric correction; not applied in Pickles mode (the response then absorbs the colour
+    of the target); DEREDDEN, EBV and RV keywords written, a spectrum already dereddened is
+    refused. The corrected-spectrum plot shows Initial / Instrumental response / Dereddened
+    (blue, orange, purple). Balmer decrement (Halpha/Hbeta -> E(B-V)) measured on the
+    instrument-corrected spectrum, with a button that fills the dereddening field. An "Object
+    type" list (star, nebula, galaxy, AGN, supernova, manual) sets Rv, the intrinsic Ha/Hb,
+    shows the typical E(B-V) and how to obtain it, and shows the Balmer tools only when
+    relevant.
+  - Reduce: "Dust Map" button (E(B-V) Calculation): reads the CSFD dust map (Chiang 2023, SFD
+    corrected for the cosmic infrared background) from the file csfd_lib/csfd_ebv.fits of the
+    reference library (HEALPix, RING, Galactic; read without healpy), at the target position
+    (header RA/DEC or SIMBAD name). Value x 0.86 (CSFD_SCALE, SFD scale recalibrated by Schlafly
+    & Finkbeiner 2011). Total Galactic reddening: an upper limit for a star.
+  - Reduce: three frames, each with its own Calibrate button: Pickles Reference, Miles Reference
+    (response + telluric) and Dereddening. Dereddening works after the instrumental response if
+    there is one, otherwise on the raw target spectrum; the Balmer decrement follows the same
+    rule. After a Pickles calibration the Miles and Dereddening frames are greyed (the Pickles
+    response absorbs the colour of the target) until a new target or Clear All.
+  - Reduce: Balmer decrement windows adapt to the spectral sampling and follow the line peak;
+    negative E(B-V) shown in red with a warning; Reduce keeps its response when coming back from
+    another module.
+  - Home page text for Reduce shortened; module renamed "Instrumental Reduction, Telluric
+    Correction and Dereddening".
   CALIBRATE
-  - Calibrate: optional "Mask hot pixels" (threshold in robust sigmas of the master dark): the hot or saturated pixels of the master dark are replaced, in each dark-subtracted frame and BEFORE the alignment, by a linear interpolation along the dispersion axis (a saturated pixel gives 0 after dark subtraction).
-  - Calibrate: "Reject cosmics (1D)" case with a threshold (robust sigmas) and a counter: the existing rejection of narrow positive outliers in the extracted 1D spectrum can now be disabled or tuned.
-  - Calibrate: the polynomial degree chosen for the wavelength fit is the one used by "Show calibrated spectrum" (it was reset to 3 first); right-click removal of a calibration point only within 5 screen pixels.
+  - Calibrate: optional "Mask hot pixels" (threshold in robust sigmas of the master dark): the
+    hot or saturated pixels of the master dark are replaced, in each dark-subtracted frame and
+    BEFORE the alignment, by a linear interpolation along the dispersion axis (a saturated pixel
+    gives 0 after dark subtraction).
+  - Calibrate: "Reject cosmics (1D)" case with a threshold (robust sigmas) and a counter: the
+    existing rejection of narrow positive outliers in the extracted 1D spectrum can now be
+    disabled or tuned.
+  - Calibrate: the polynomial degree chosen for the wavelength fit is the one used by "Show
+    calibrated spectrum" (it was reset to 3 first); right-click removal of a calibration point
+    only within 5 screen pixels.
   SEARCH MILES AND FILES
-  - Search Miles Ref is a global function (search_miles_reference) used by Reduce and by the new menu entry next to Simbad: MILES stars within a radius of a SIMBAD object (default 10 deg, editable). One button: Select in Reduce (loads the star), Close in the menu (returns the selected star to the status bar and console).
-  - Spectrum Save (global sauvegarder_spectre_fits): the file type selected in the dialog decides the format: FITS Files, TXT Files (.txt added to the name), or FITS linear 1D (_L), which resamples to a linear grid at the current mean step and names the file *_L.fits (HISTORY line written). "Resampling to Linear 1D" is removed from Calculate; resample and pas_spectral are global functions.
+  - Search Miles Ref is a global function (search_miles_reference) used by Reduce and by the new
+    menu entry next to Simbad: MILES stars within a radius of a SIMBAD object (default 10 deg,
+    editable). One button: Select in Reduce (loads the star), Close in the menu (returns the
+    selected star to the status bar and console).
+  - Spectrum Save (global sauvegarder_spectre_fits): the file type selected in the dialog
+    decides the format: FITS Files, TXT Files (.txt added to the name), or FITS linear 1D (_L),
+    which resamples to a linear grid at the current mean step and names the file *_L.fits
+    (HISTORY line written). "Resampling to Linear 1D" is removed from Calculate; resample and
+    pas_spectral are global functions.
   FITS HISTORY
-  - FITS HISTORY: all lines are written by SpectrumModuleFrame.record_processing and only record real processing that modifies the spectrum (stack, hot pixels, extraction, wavelength calibration, response, telluric, dereddening, Calculate/Analyse operations). Loads, reads and exports are execution traces: console only.
+  - FITS HISTORY: all lines are written by SpectrumModuleFrame.record_processing and only record
+    real processing that modifies the spectrum (stack, hot pixels, extraction, wavelength
+    calibration, response, telluric, dereddening, Calculate/Analyse operations). Loads, reads
+    and exports are execution traces: console only.
   CODE
-  - Default wavelength limits are two module-level globals, wlmin = 3500 and wlmax = 8000 Angstrom (Calibrate cut, Reduce UV cut of the reference, Calculate initial range); the class attributes are removed.
+  - Default wavelength limits are two module-level globals, wlmin = 3500 and wlmax = 8000
+    Angstrom (Calibrate cut, Reduce UV cut of the reference, Calculate initial range); the class
+    attributes are removed.
   DOCUMENTATION
-  - Documentation (doc/): Release Notes files removed; user guide Shiva_Guide_utilisateur_2_1_2.docx (updated from 2.0.1: Reduce with Dereddening/Dust Map/Balmer, Miles search, save types, Calibrate changes, build appendix) and Shiva_Documentation_Maintenance.docx added. Shiva_Documentation_Dereddening.docx added (science paper on the principles of dereddening: CCM89, CSFD dust map, Balmer decrement, object types, limits, references).
+  - Documentation (doc/): Release Notes files removed; user guide
+    Shiva_Guide_utilisateur_2_1_2.docx (updated from 2.0.1: Reduce with Dereddening/Dust
+    Map/Balmer, Miles search, save types, Calibrate changes, build appendix) and
+    Shiva_Documentation_Maintenance.docx added. Shiva_Documentation_Dereddening.docx added
+    (science paper on the principles of dereddening: CCM89, CSFD dust map, Balmer decrement,
+    object types, limits, references).
 
 V2.1.1 (2026-11-05)
-  - Reduce: optional telluric-band correction (O2, H2O) from the reference star (checkbox "Correct telluric bands"): transmission measured on the reference, scaled by the air-mass ratio (AIRMASS), applied inside the bands only, limited to x5, with history and warnings.
+  - Reduce: optional telluric-band correction (O2, H2O) from the reference star (checkbox
+    "Correct telluric bands"): transmission measured on the reference, scaled by the air-mass
+    ratio (AIRMASS), applied inside the bands only, limited to x5, with history and warnings.
 
 V2.0.9 (2026-11-05) - compiled and distributed as 2.1.0
-  - Structure only (no behaviour change): the 28 functions used by a single module are now static methods of that class (Analyse, Calibrate, Calculate, Reduce, or the shared SpectrumWorkspace); the remaining global functions are grouped in sub-blocks; unused spectral_subtype removed; imports moved to the top of the file.
+  - Structure only (no behaviour change): the 28 functions used by a single module are now
+    static methods of that class (Analyse, Calibrate, Calculate, Reduce, or the shared
+    SpectrumWorkspace); the remaining global functions are grouped in sub-blocks; unused
+    spectral_subtype removed; imports moved to the top of the file.
 
 V2.0.8 (2026-11-05)
-  - Code clean-up and structure only (no behaviour change): sorted/grouped imports, consistent section banners, dead banners removed, whitespace normalised.
+  - Code clean-up and structure only (no behaviour change): sorted/grouped imports, consistent
+    section banners, dead banners removed, whitespace normalised.
 
 V2.0.7 (2026-11-05)
-  - Calibrate: right-click removes the nearest calibration point (screen-space tolerance, no duplicates, calibration-file points not re-added by Show/Update 1D); the global_ variables also carry the last loaded/saved file name (global_filename) and the module that produced them (global_origin).
+  - Calibrate: right-click removes the nearest calibration point (screen-space tolerance, no
+    duplicates, calibration-file points not re-added by Show/Update 1D); the global_ variables
+    also carry the last loaded/saved file name (global_filename) and the module that produced
+    them (global_origin).
 
 V2.0.6 (2026-11-05)
-  - Spectrum hand-over between modules: the global_ variables are the ONLY channel. Save (sauvegarder_spectre_fits) and Load (charger_spectrum_fits) fill them with the spectrum saved/loaded; nothing else publishes. A module entered from another one shows the global_ spectrum (sync_from_globals); Calculate no longer reads Reduce/Calibrate pages and Analysis no longer receives titles/flags from Calculate. Pages are packed only once built (no redraw flash). Capital accents removed from the Classify Star texts; global functions grouped under "Global Functions".
+  - Spectrum hand-over between modules: the global_ variables are the ONLY channel. Save
+    (sauvegarder_spectre_fits) and Load (charger_spectrum_fits) fill them with the spectrum
+    saved/loaded; nothing else publishes. A module entered from another one shows the global_
+    spectrum (sync_from_globals); Calculate no longer reads Reduce/Calibrate pages and Analysis
+    no longer receives titles/flags from Calculate. Pages are packed only once built (no redraw
+    flash). Capital accents removed from the Classify Star texts; global functions grouped under
+    "Global Functions".
 
 V2.0.5 (2026-11-05)
-  - Tk dialogs in ASCII: Balmer line names H-alpha, H-beta... and "Angstrom" instead of Greek letters and the angstrom sign
-    (not rendered by every Linux Tk font): Balmer calibration instruction, "Line not found" message, manual wavelength prompt.
+  - Tk dialogs in ASCII: Balmer line names H-alpha, H-beta... and "Angstrom" instead of Greek
+    letters and the angstrom sign (not rendered by every Linux Tk font): Balmer calibration
+    instruction, "Line not found" message, manual wavelength prompt.
 
 V2.0.4 (2026-11-04/05)
-  - Calibration: the residual plot uses the same autoscaled vertical scale in the "bounds" and "manual" modes
-    (the former fixed +/-0.5 px window made the two modes look different).
+  - Calibration: the residual plot uses the same autoscaled vertical scale in the "bounds" and
+    "manual" modes (the former fixed +/-0.5 px window made the two modes look different).
 
 V2.0.3 (2026-11-04)
   - "Save 2D stack" now writes the RAW stack (master dark not subtracted).
   - Analysis: Files > Save spectra... (one file, or one FITS per loaded spectrum).
-  - Balmer calibration instruction written with Greek letter names (H-alpha ...), made ASCII again in V2.0.5.
+  - Balmer calibration instruction written with Greek letter names (H-alpha ...), made ASCII
+    again in V2.0.5.
 
 V2.0.2 (2026-11-04) - FIRST VERSION ANALYSED AND RESTRUCTURED WITH CLAUDE
-  - review fixes: consistent extraction windows, validated wavelength solution (true RMS, degrees of freedom, line-centre refinement), robust trace, masked/clipped spline fits for the instrumental response and continuum, air/vacuum-aware redshift with centroid and uncertainty, line-flux and EW uncertainties, stale shift/add cache fix, EXPTIME guards, linear resampling.
+  - review fixes: consistent extraction windows, validated wavelength solution (true RMS,
+    degrees of freedom, line-centre refinement), robust trace, masked/clipped spline fits for
+    the instrumental response and continuum, air/vacuum-aware redshift with centroid and
+    uncertainty, line-flux and EW uncertainties, stale shift/add cache fix, EXPTIME guards,
+    linear resampling.
 
 V2.0.2 - review notes (summary of the former French Release Notes, now replaced by the documentation in doc/)
-  - Extraction: profile, background and extraction use the same windows centred on round(trace); one-pixel offset and crash near the edge fixed.
-  - Negative values kept; only non-positive edge pixels are trimmed. Cosmic-ray rejection no longer touches lines at least 3 px wide.
-  - Calibration: true RMS with degrees of freedom (A and km/s); exact polynomial refused; non-monotonic solution reported;
-    Balmer lock only if the fit succeeds; each click replaced by a Gaussian line-centre fit; same scales for bounds and manual plots.
-  - Trace: find_trace always returns; no negative weights; no division by zero; linear extrapolation at the edges;
-    sky background subtracted by default (trace offset 3.4 px -> 0.16 px in the test); background bands start just after the aperture.
-  - Shift-and-add cache depends on files and dark; missing EXPTIME no longer crashes; flat subtracted from dark when exposures match.
+  - Extraction: profile, background and extraction use the same windows centred on round(trace);
+    one-pixel offset and crash near the edge fixed.
+  - Negative values kept; only non-positive edge pixels are trimmed. Cosmic-ray rejection no
+    longer touches lines at least 3 px wide.
+  - Calibration: true RMS with degrees of freedom (A and km/s); exact polynomial refused; non-
+    monotonic solution reported; Balmer lock only if the fit succeeds; each click replaced by a
+    Gaussian line-centre fit; same scales for bounds and manual plots.
+  - Trace: find_trace always returns; no negative weights; no division by zero; linear
+    extrapolation at the edges; sky background subtracted by default (trace offset 3.4 px ->
+    0.16 px in the test); background bands start just after the aperture.
+  - Shift-and-add cache depends on files and dark; missing EXPTIME no longer crashes; flat
+    subtracted from dark when exposures match.
   - Resampling is linear at the exact requested step and the FITS history tells the truth.
-  - Instrumental response and continuum: Balmer, Ca II and telluric lines (incl. O2 A band) excluded with iterative clipping.
-  - Analysis continuum clipped on absorption and emission lines. Redshift: air/vacuum rest wavelengths, fitted line centre with
-    uncertainty, barycentric correction when the header allows it. Uncertainties on line fluxes, PN ratios and equivalent widths.
-  - Stellar classification: smoothing before down-sampling, 150 A edge margin. Pickles circularity recorded in the FITS header.
-  - Balmer-line instruction text in ASCII; graphs correct on entering a module; global_ variables only fed by Save and Load.
+  - Instrumental response and continuum: Balmer, Ca II and telluric lines (incl. O2 A band)
+    excluded with iterative clipping.
+  - Analysis continuum clipped on absorption and emission lines. Redshift: air/vacuum rest
+    wavelengths, fitted line centre with uncertainty, barycentric correction when the header
+    allows it. Uncertainties on line fluxes, PN ratios and equivalent widths.
+  - Stellar classification: smoothing before down-sampling, 150 A edge margin. Pickles
+    circularity recorded in the FITS header.
+  - Balmer-line instruction text in ASCII; graphs correct on entering a module; global_
+    variables only fed by Save and Load.
 
 PRE-GITHUB HISTORY (files found on the PC, Documents/DUAO/Shiva; dates are file dates).
 Up to V2.0.0 the code was written without Claude. From V2.0.2 onwards, Claude analyses the code and restructures it.
 Entries below were derived by comparing the files (functions and classes added or removed), not from author notes.
 
 V2.0.0 (2026-11-04)
-  - Restructured into modules Analyse_Spectrum / Calculate_Spectrum / Calibration / Instr_Reduction; Analysis_Spectrum,
-    AnalysisComparison_Spectrum, Comparaison_Spectrum and Cut_and_Smooth_Spectrum removed; application_directory,
-    application_resource and clear_all added.
+  - Restructured into modules Analyse_Spectrum / Calculate_Spectrum / Calibration /
+    Instr_Reduction; Analysis_Spectrum, AnalysisComparison_Spectrum, Comparaison_Spectrum and
+    Cut_and_Smooth_Spectrum removed; application_directory, application_resource and clear_all
+    added.
 V1.5.8 (2026-10-31)  Calculate_Spectrum and SpectrumWorkspace classes; second-spectrum export; wavelength tick formatting.
 V1.5.7 (2026-10-28)  Analysis comparison module: continuum, division, classification, spectral markers, result export (+26 functions).
 V1.5.6 (2026-10-28)  LoadedSpectrum and CalibrationAxes classes, accept_spectrum, processing header export (+33 functions).
@@ -535,14 +533,20 @@ V0.2 / V0.2.2 (2026-05-04)  PanZoomController; home-directory menu (identical fi
 V0.1 / V0.1.2 (2026-05-04)  First version (identical files).
 
 OCA initial modules (archive/oca_initial_modules, file dates April-May 2026)
-  - spectro_GUI_v34 (04-10), v35 (04-22), v36 (05-03: save_plot added): spectrum display and analysis GUI.
+  - spectro_GUI_v34 (04-10), v35 (04-22), v36 (05-03: save_plot added): spectrum display and
+    analysis GUI.
   - spectro affichage avec raiesv32 (04-19): spectrum display with lines.
-  - GUI_calib_spectre_reference_v9_fixed (04-11), v9_2 (04-20: classify_star, line_strength, spectral_subtype),
-    v9_3 (04-21: classify_np, line finding, right-click), v9_4 (04-22: keyboard modifiers), v9_5 / bis / c (04-24, 05-01),
-    v10 (05-02): wavelength calibration GUI with reference spectrum.
-  - comparaison dun spectre a une serie dautres (04-24), Codes Morts (05-07, dead code, not parsable).
+  - GUI_calib_spectre_reference_v9_fixed (04-11), v9_2 (04-20: classify_star, line_strength,
+    spectral_subtype), v9_3 (04-21: classify_np, line finding, right-click), v9_4 (04-22:
+    keyboard modifiers), v9_5 / bis / c (04-24, 05-01), v10 (05-02): wavelength calibration GUI
+    with reference spectrum.
+  - comparaison dun spectre a une serie dautres (04-24), Codes Morts (05-07, dead code, not
+    parsable).
 
 Notes
-  - Versions 2.0.3 to 2.0.5 exist only from working sessions (not on the PC); kept in archive/v1.5-v2.1.
-  - Icons: shiva_bronze.ico and shiva_bronze.png are used by the program (kept next to the script);
-    older icons are in archive/old_icons. Build commands: build/Compil Shiva.txt and build/Shiva.spec.
+  - Versions 2.0.3 to 2.0.5 exist only from working sessions (not on the PC); kept in
+    archive/v1.5-v2.1.
+  - Icons: shiva_bronze.ico and shiva_bronze.png are used by the program (kept next to the
+    script); older icons are in archive/old_icons. Build commands: build/Compil Shiva.txt and
+    build/Shiva.spec.
+
