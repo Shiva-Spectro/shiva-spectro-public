@@ -2,6 +2,76 @@ SHIVA SPECTRO - RELEASES
 =========================
 Newest first. Each update of the code adds a line here (version, date, change).
 
+V2.4.0 (2026-12-23)
+
+  ANALYSE - MENU
+  - The Analyse menu now has three entries opening the same module with only the tools for the
+    chosen kind of object: Stars & NP (Analyse Star, Radial velocity, Show Peak, Export BeSS;
+    Analyse NP), Galaxies & SN (Auto Z, Manual Z, Query Z, the Redshift frame; SNID, SNID-SAGE,
+    NGSF, Export TNS) and Solar Bodies (Comets, Asteroids).
+
+  ANALYSE - SUPERNOVAE
+  - Two harmonised windows, SNID and SNID-SAGE (SNID-SAGE 1.2.5 by F. Stoppa, MIT, ported into
+    Shiva): raw extraction from Calibrate or current spectrum, optional instrumental response,
+    cubic-spline resampling (1.49 A) and cut. "Auto cut" scans the spectrum's edges (35 cuts for
+    SNID, 9 for SNID-SAGE) and keeps the most consistent classification. Template overlay and
+    diagnostic-line bands on the main plot, 3D view of the matches, reports and a Notes tab.
+  - NGSF (Goldwasser, Yaron et al., MIT) integrated: supernova + host galaxy + reddening fit on
+    a redshift / Av grid, choice of host galaxies, bounds on the supernova share, ranking by
+    CHI2/dof2, a Plot of the relative confidence of the types, the SN + host fit drawn in green
+    on the main plot. The template bank is set in shiva_config.ini ([ngsf] directory).
+  - Redshifts button (SNID, SNID-SAGE, NGSF) and Query Z: published redshifts of the objects
+    around the target's RA / Dec from NED, SIMBAD and VizieR (default radius 10"), with their
+    errors; clicking a row copies its z into the Redshift field.
+  - SNID-SAGE: half-step shift of its log-wavelength resampling corrected (redshifts were about
+    0.0007 too high).
+  - The S1 - k(L)*S2 host-galaxy subtraction (Auto SN) is removed: with the improved local sky
+    subtraction of Calibrate it no longer helped the classification.
+
+  ANALYSE - EXPORTS (new)
+  - Export BeSS: writes the selected spectrum as a BeSS-format 1D FITS (linear wavelength axis,
+    BeSS keywords prefilled from the header) after checking the BeSS rules.
+  - Export TNS: prepares a TNS classification-report package (ASCII and FITS spectrum, JSON in
+    the TNS bulk-report format, README), with the type taken from the latest SNID, SNID-SAGE or
+    NGSF result. Nothing is sent to the TNS.
+
+  STAR REFERENCE MENU (new, next to Simbad)
+  - Miles: the MILES reference-star search, with Find Analogues (closest MILES spectral types to
+    the SIMBAD type), search around RA / Dec coordinates and a Save CSV button.
+  - Solar Analog: for asteroid reflectance spectra, the Gaia DR3 solar twins of Taniguchi et al.
+    (2026, A&A 707, A260; 6594 stars, shipped with the program) observable at the same airmass as
+    the target - SIMBAD name or a solar system body positioned with JPL Horizons at the given
+    date -, with the time window where the airmass stays matched, and a CSV export.
+
+  CALIBRATE
+  - True 2D flat-fielding before extraction (the former final 1D flat correction is removed).
+  - Table of the objects in the slit and automatic extraction width (3 x FWHM); trace modes
+    reduced to auto and manual; wavelength solution limited to the monotonic part covering the
+    calibration points.
+  - Check Cal. button: night-sky lines and telluric O2 bands as checkpoints of the wavelength
+    calibration, with their offsets in A and pixels; they can be added as calibration points.
+  - Balmer mode removed (the Nebular Lines mode covers it); several fixes of the Nebular Lines
+    selector and of the display under Windows.
+
+  REDUCE
+  - Search Miles Ref and Load Miles Ref are available as soon as a spectrum is loaded; without a
+    separately observed reference star, Calibrate uses the loaded spectrum itself as the reference
+    star (a MILES star observed on its own, compared with its MILES spectrum).
+  - Instrumental response: no red extrapolation any more; the fit uses the whole useful common
+    range of the target and the reference.
+
+  CALCULATE
+  - Natural cubic-spline resampling, on a grid anchored on the limits entered.
+
+  GENERAL
+  - Code reorganised into smaller modules, with an interface test that opens every page and
+    window; no change of behaviour. The default shiva_config.ini of the compiled versions now
+    lists every setting.
+
+  DOCUMENTATION
+  - User guide (French and English) updated for 2.4.0; supernova documentation (SNID and
+    SNID-SAGE) updated.
+
 V2.3.0 (2026-12-08)
 
   CALIBRATE - ESHEL MULTI-ORDER MODE (new)
